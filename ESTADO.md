@@ -4,8 +4,6 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 
 ## Próximos passos
 
-- você | agora | Juntar a PR do receptor seguro | Corrige o dono dos arquivos e a conexão sem comando no receptor da VPS.
-- você | depois do merge | Aprovar a publicação no GitHub | Não é preciso entrar na VPS.
 - você | uma vez | Conferir a proteção do ambiente production e da main | É ela que impede uma publicação sem a sua aprovação.
 - você | antes de abrir para clientes | Ativar o envio de e-mails | Sem isso, quem esquece a senha não recebe o link de recuperação.
 - você | para o pagamento on-line | Obter da Appmax as credenciais da API e do sandbox | O cadastro de vendedor já foi feito.
@@ -13,14 +11,6 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 - depois | quando a VPS não der conta | Mudar para o Laravel Cloud | O guia de implantação já descreve a mudança.
 
 ## Depende de você
-
-### Juntar a PR do receptor seguro
-selo: agora
-A conferência na VPS achou dois problemas no receptor: os arquivos recebidos ficavam com o dono do runner do GitHub, um usuário comum na VPS, e uma conexão sem comando dava erro em vez de recusa. A PR corrige os dois, passa a aceitar só o comando exato que o fluxo envia e faz o receptor se atualizar sozinho a cada publicação.
-
-### Aprovar a publicação no GitHub
-selo: depois do merge
-O merge dispara uma publicação que espera a sua aprovação em Actions. Ela instala sozinha o receptor novo na VPS, sem acesso manual.
 
 ### Conferir a proteção do ambiente production e da main
 selo: uma vez
@@ -38,9 +28,9 @@ O cadastro de vendedor já foi feito. Falta saber, com a Appmax, como gerar o cl
 
 ## Em andamento
 
-### Receptor seguro na VPS
+### Publicação mais rápida
 selo: em revisão
-O receptor da chave de publicação passa a deixar tudo o que recebe com o root como dono, a aceitar só o comando exato do fluxo de publicação e a se atualizar sozinho a cada versão. Um teste novo no CI cobre os casos de recusa e a entrega de uma versão.
+A publicação passa a compilar com o cache do Cargo e a recompilar só o que mudou, em vez de tudo a cada vez. A primeira depois da mudança ainda compila tudo, para criar o cache.
 
 ## Falta entregar
 
@@ -53,6 +43,11 @@ selo: futuro
 Levar o banco, a configuração e a chave da aplicação para o Laravel Cloud e desligar a VPS. O roteiro já está no fim do guia de implantação.
 
 ## Entregue
+
+### Receptor seguro na VPS
+selo: 06/12/2026
+id: PR #13
+O receptor da chave de publicação deixa tudo o que recebe com o root como dono, aceita só o comando exato do fluxo de publicação e se atualiza sozinho a cada versão. O uso normal não exige entrar na VPS.
 
 ### Publicação automática na VPS
 selo: 06/12/2026

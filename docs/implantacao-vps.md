@@ -6,7 +6,7 @@ O ERP roda na VPS em contêineres Docker, no mesmo padrão dos outros sistemas d
 
 Cada push na `main` que passa no CI dispara o fluxo [Publicação](../.github/workflows/publicar.yml). Ele também pode ser disparado à mão, na aba Actions do GitHub. O job usa o ambiente `production`, que guarda os segredos `VPS_HOST`, `VPS_USER` e `VPS_SSH_KEY`, só aceita a `main` e espera a aprovação do dono antes de cada publicação. Depois de aprovado, ele:
 
-1. compila a imagem Docker a partir do [Dockerfile](../Dockerfile), já que a VPS não tem o Rust instalado;
+1. compila o frontend e o binário no próprio GitHub, já que a VPS não tem o Rust instalado, e monta a imagem Docker a partir do [Dockerfile](../Dockerfile) com o resultado. O cache do Cargo guarda as dependências já compiladas entre publicações, e por isso só o código que mudou é recompilado;
 2. confere a impressão digital da chave da VPS antes de se conectar;
 3. envia a imagem, o [compose.yml](../deploy/compose.yml) e o [publicar.sh](../deploy/publicar.sh) pela única conexão SSH que a chave permite, com o comando `publicar <commit>`; na VPS, o receptor descrito em «Chave de publicação e receptor» os extrai em `/srv/erp/versoes/<commit>` e roda o script.
 
