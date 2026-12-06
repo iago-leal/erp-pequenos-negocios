@@ -3,8 +3,8 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    companies, customers, dashboard, entry_payments, financial_entries, member_passwords, passwords, products,
-    registrations, sale_cancellations, sales, sessions, stock_movements, suppliers, team_members,
+    companies, customers, dashboard, entry_payments, financial_entries, member_passwords, password_resets, passwords,
+    products, registrations, sale_cancellations, sales, sessions, stock_movements, suppliers, team_members,
 };
 
 pub fn routes(route: &mut Router) {
@@ -13,6 +13,10 @@ pub fn routes(route: &mut Router) {
         route.post("/login", sessions::store);
         route.get("/cadastro", registrations::create);
         route.post("/cadastro", registrations::store);
+        route.get("/esqueci-a-senha", password_resets::create);
+        route.post("/esqueci-a-senha", password_resets::store);
+        route.get("/redefinir-senha/{token}", password_resets::edit);
+        route.post("/redefinir-senha", password_resets::update);
     });
 
     route.middleware(Authenticate).group(|route| {

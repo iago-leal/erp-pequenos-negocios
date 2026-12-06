@@ -15,5 +15,6 @@ cargo build --release --locked
 ./target/release/erp-pequenos-negocios migrate --force
 
 sudo systemctl restart erp
+sudo systemctl restart erp-queue
 
 echo "Aplicação atualizada."
