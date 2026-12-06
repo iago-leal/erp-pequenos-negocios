@@ -7,7 +7,6 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 - você | agora | Publicar o sistema na VPS | Seguir o guia de implantação do repositório, do passo 1 ao 7.
 - você | antes de abrir para clientes | Ativar o envio de e-mails | Sem isso, quem esquece a senha não recebe o link de recuperação.
 - você | antes de abrir para clientes | Decidir quem pode cadastrar empresas | Hoje qualquer pessoa cria uma empresa, sem convite nem cobrança.
-- depois | quando houver clientes | Permitir excluir uma empresa | Uma empresa que sai do sistema ainda não tem como apagar os próprios dados.
 - depois | quando a VPS não der conta | Mudar para o Laravel Cloud | O guia de implantação já descreve a mudança.
 
 ## Depende de você
@@ -33,10 +32,6 @@ Decidir se o cadastro continua aberto a qualquer pessoa ou se passa a exigir con
 
 ## Falta entregar
 
-### Excluir uma empresa
-selo: a definir
-Permitir que o responsável apague a empresa e todos os dados dela. Hoje não há esse caminho, e o banco impede apagar produtos que já aparecem em vendas, então a exclusão precisa tratar a empresa inteira de uma vez.
-
 ### Cobrança das empresas
 selo: depende da decisão
 Planos e pagamento para as empresas cadastradas, caso a decisão sobre o cadastro aponte para cobrança.
@@ -46,6 +41,11 @@ selo: futuro
 Levar o banco, a configuração e a chave da aplicação para o Laravel Cloud e desligar a VPS. O roteiro já está no fim do guia de implantação.
 
 ## Entregue
+
+### Exclusão da empresa
+selo: 06/12/2026
+id: PR #7
+O responsável exclui a empresa na página Empresa, digitando o nome dela e a própria senha. Tudo o que a empresa registrou e as contas da equipe são apagados de vez, e as outras empresas não são afetadas.
 
 ### Recuperação de senha por e-mail
 selo: 06/12/2026

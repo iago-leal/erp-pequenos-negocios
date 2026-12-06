@@ -28,6 +28,7 @@ pub fn routes(route: &mut Router) {
 
         route.get("/empresa", companies::edit);
         route.put("/empresa", companies::update);
+        route.delete("/empresa", companies::destroy);
 
         route.get("/equipe", team_members::index);
         route.get("/equipe/nova-pessoa", team_members::create);

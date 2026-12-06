@@ -46,6 +46,53 @@ export default function CompanyEdit({ company, can_update }: { company: Company;
                     </>
                 )}
             </Form>
+
+            {can_update && <CloseCompany company={company} />}
         </AppLayout>
+    );
+}
+
+function CloseCompany({ company }: { company: Company }) {
+    return (
+        <section className={`${card} mt-8 border-red-200 p-6`}>
+            <h2 className="text-base font-semibold text-red-700">Excluir a empresa</h2>
+            <p className="mt-1 max-w-2xl text-sm text-zinc-600">
+                Apaga de vez a empresa e tudo o que foi registrado nela: clientes, fornecedores, produtos, movimentações
+                de estoque, vendas, lançamentos financeiros e as contas de toda a equipe. Não há como desfazer.
+            </p>
+
+            <Form
+                action="/empresa"
+                method="delete"
+                resetOnError={['current_password']}
+                onBefore={() => confirm(`Excluir ${company.name} e todos os dados? Esta ação não pode ser desfeita.`)}
+                className="mt-4 grid max-w-xl gap-4"
+            >
+                {({ errors, processing }) => (
+                    <>
+                        <Input
+                            label={`Digite o nome da empresa, ${company.name}, para confirmar`}
+                            name="company_name"
+                            autoComplete="off"
+                            required
+                            error={errors.company_name}
+                        />
+                        <Input
+                            label="Sua senha"
+                            name="current_password"
+                            type="password"
+                            autoComplete="current-password"
+                            required
+                            error={errors.current_password}
+                        />
+                        <div>
+                            <button type="submit" disabled={processing} className={button.danger}>
+                                Excluir a empresa
+                            </button>
+                        </div>
+                    </>
+                )}
+            </Form>
+        </section>
     );
 }

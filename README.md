@@ -8,7 +8,8 @@ O ERP é multiempresa: cada negócio cria a própria conta em `/cadastro` e só 
 
 - adicionar e remover pessoas da equipe, com perfil de responsável ou de equipe;
 - redefinir a senha de quem a esqueceu, em Equipe, pelo link "Redefinir senha", o que encerra as sessões abertas com a conta dessa pessoa;
-- alterar o nome e o documento da empresa.
+- alterar o nome e o documento da empresa;
+- excluir a empresa, em Empresa, digitando o nome dela e a própria senha, o que apaga de vez todos os dados e as contas da equipe.
 
 Quem esquece a senha pede, na tela de login, um link de redefinição pelo e-mail. O link vale por 60 minutos e por um único uso, e a redefinição encerra as sessões abertas com a conta. A resposta ao pedido é a mesma para qualquer e-mail, de modo que o formulário não revela quem tem cadastro.
 
