@@ -4,7 +4,7 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn guests_are_sent_to_the_login_page(app: Application) {
-    app.get("/").await.assert_redirect_to("/login");
+    app.get("/painel").await.assert_redirect_to("/login");
     app.get("/vendas").await.assert_redirect_to("/login");
 }
 
@@ -17,9 +17,9 @@ async fn users_can_log_in_and_see_the_dashboard(app: Application) -> laravel::Re
         .form([("email", user.email.as_str()), ("password", "password")])
         .await;
 
-    response.assert_redirect_to("/").assert_authenticated_as(&user);
+    response.assert_redirect_to("/painel").assert_authenticated_as(&user);
 
-    app.get("/")
+    app.get("/painel")
         .with_cookies_from(&response)
         .await
         .assert_inertia()

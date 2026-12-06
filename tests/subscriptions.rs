@@ -25,7 +25,7 @@ async fn a_new_company_starts_with_a_fourteen_day_trial(app: Application) -> lar
             ("password_confirmation", "segredo123"),
         ])
         .await
-        .assert_redirect_to("/");
+        .assert_redirect_to("/painel");
 
     let user = User::first_where(User::email.eq("ana@example.com"))
         .await?

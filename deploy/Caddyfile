@@ -1,6 +1,6 @@
-# Troque erp.seudominio.com.br pelo domínio que aponta para a VPS.
+# O domínio precisa apontar para a VPS, como o guia de implantação explica.
 # O Caddy emite e renova o certificado HTTPS sozinho.
-erp.seudominio.com.br {
+erp.anagodados.com {
 	encode zstd gzip
 
 	@assets path /build/*

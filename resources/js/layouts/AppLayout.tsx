@@ -5,7 +5,7 @@ import { date } from '../lib/format';
 import type { Subscription } from '../types';
 
 const navigation = [
-    { href: '/', label: 'Painel' },
+    { href: '/painel', label: 'Painel' },
     { href: '/vendas', label: 'Vendas' },
     { href: '/produtos', label: 'Produtos' },
     { href: '/estoque', label: 'Estoque' },
@@ -23,7 +23,7 @@ const settings = [
 function isCurrent(url: string, href: string): boolean {
     const path = url.split('?')[0];
 
-    return href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+    return path === href || path.startsWith(`${href}/`);
 }
 
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
@@ -51,7 +51,7 @@ export default function AppLayout({ title, children }: { title: string; children
 
             <aside className="bg-emerald-900 lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col">
                 <div className="flex items-center justify-between px-5 py-4">
-                    <Link href="/" className="min-w-0">
+                    <Link href="/painel" className="min-w-0">
                         <span className="block truncate text-lg font-semibold text-white">
                             {company?.name ?? page.props.name}
                         </span>

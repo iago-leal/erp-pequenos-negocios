@@ -7,9 +7,21 @@ Os comandos que começam com `sudo` são executados por um usuário administrado
 ## Requisitos
 
 - VPS com Ubuntu 24.04 e pelo menos 1 GB de memória
-- Um domínio, ou subdomínio, apontando para o IP da VPS por um registro DNS do tipo A
+- O subdomínio `erp.anagodados.com` apontando para o IP da VPS, como descreve a seção «Domínio no Cloudflare»
 - Acesso ao repositório no GitHub
 - Uma conta no [Resend](https://resend.com), com o seu domínio verificado, para enviar os e-mails de recuperação de senha
+
+## Domínio no Cloudflare
+
+O sistema fica em `erp.anagodados.com`, e o DNS do domínio `anagodados.com` é gerenciado no Cloudflare. Antes do passo 7, crie o registro no painel do Cloudflare, em DNS, Registros:
+
+| Tipo | Nome | Conteúdo | Status do proxy |
+| --- | --- | --- | --- |
+| A | `erp` | o IPv4 da VPS | Somente DNS (nuvem cinza) |
+
+Deixe o proxy desligado, com a nuvem cinza. Assim o Caddy emite o certificado HTTPS diretamente, e a aplicação recebe o IP real de cada visitante, que o limite de tentativas de login e de recuperação de senha usa. Para confirmar que o registro já vale, rode `dig +short erp.anagodados.com` em qualquer máquina: a resposta deve ser o IP da VPS.
+
+Para usar outro subdomínio, troque `erp.anagodados.com` no registro, no `APP_URL` do `.env` e no `deploy/Caddyfile`.
 
 ## 1. Instale os pacotes do sistema
 
@@ -79,7 +91,7 @@ cd /srv/erp && git clone git@github.com:iago-leal/erp-pequenos-negocios.git .
 cp .env.production.example .env
 ```
 
-Edite o `.env` e ajuste `APP_URL` para o seu domínio e `DATABASE_URL` para a senha escolhida no passo 3. Para o envio de e-mails, preencha `RESEND_API_KEY` com a chave criada no painel do Resend e `MAIL_FROM_ADDRESS` com um endereço do domínio verificado nele. O `APP_URL` precisa ser exatamente o endereço público do sistema, porque os links enviados por e-mail partem dele. Em seguida, compile a aplicação e gere a chave de criptografia, que fica gravada no `.env`. Guarde uma cópia dessa chave em local seguro: sem ela, as sessões e os dados criptografados se perdem.
+Edite o `.env`, confira o `APP_URL`, que já vem como `https://erp.anagodados.com`, e ajuste `DATABASE_URL` para a senha escolhida no passo 3. Para o envio de e-mails, preencha `RESEND_API_KEY` com a chave criada no painel do Resend e `MAIL_FROM_ADDRESS` com um endereço do domínio verificado nele. O `APP_URL` precisa ser exatamente o endereço público do sistema, porque os links enviados por e-mail partem dele. Em seguida, compile a aplicação e gere a chave de criptografia, que fica gravada no `.env`. Guarde uma cópia dessa chave em local seguro: sem ela, as sessões e os dados criptografados se perdem.
 
 ```bash
 npm ci && npm run build && cargo build --release --locked
@@ -111,13 +123,13 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/up
 
 ## 7. Configure o Caddy
 
-Edite `/srv/erp/deploy/Caddyfile`, troque `erp.seudominio.com.br` pelo seu domínio e instale o arquivo:
+Confirme que o registro do Cloudflare já aponta para a VPS e instale o arquivo do Caddy, que já traz o domínio `erp.anagodados.com`:
 
 ```bash
 sudo cp /srv/erp/deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
 ```
 
-O Caddy emite o certificado HTTPS no primeiro acesso. A partir daí, o sistema fica disponível no seu domínio, e cada negócio cria a própria conta em `/cadastro`.
+O Caddy emite o certificado HTTPS no primeiro acesso. A partir daí, `https://erp.anagodados.com` mostra a página de apresentação, e cada negócio cria a própria conta em `/cadastro`.
 
 ## Atualizações
 

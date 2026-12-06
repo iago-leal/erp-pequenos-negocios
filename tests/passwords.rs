@@ -24,7 +24,7 @@ async fn users_change_their_password_with_the_current_one(app: Application) -> l
     app.post("/login")
         .form([("email", user.email.as_str()), ("password", "minhasenha9")])
         .await
-        .assert_redirect_to("/");
+        .assert_redirect_to("/painel");
 
     Ok(())
 }

@@ -4,6 +4,7 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 
 ## Próximos passos
 
+- você | agora | Criar o subdomínio no Cloudflare | Um registro A de nome erp, apontando para o IP da VPS, com a nuvem cinza.
 - você | agora | Publicar o sistema na VPS | Seguir o guia de implantação do repositório, do passo 1 ao 7.
 - você | antes de abrir para clientes | Ativar o envio de e-mails | Sem isso, quem esquece a senha não recebe o link de recuperação.
 - você | para o pagamento on-line | Abrir a conta no Appmax e liberar o acesso | Sem a conta e a chave de testes, o pagamento on-line não pode ser construído.
@@ -11,6 +12,10 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 - depois | quando a VPS não der conta | Mudar para o Laravel Cloud | O guia de implantação já descreve a mudança.
 
 ## Depende de você
+
+### Criar o subdomínio no Cloudflare
+selo: agora
+No painel do Cloudflare, em DNS do domínio anagodados.com, criar um registro do tipo A com o nome erp, apontando para o IP da VPS, com o proxy desligado (nuvem cinza). É o endereço erp.anagodados.com, que o sistema já usa nos arquivos de publicação.
 
 ### Publicar o sistema na VPS
 selo: a conferir
@@ -27,7 +32,7 @@ Sem esse passo, o pedido de recuperação de senha parece funcionar, mas o e-mai
 
 ### Abrir a conta no Appmax e liberar o acesso
 selo: decisão
-Confirmar que o pagamento on-line será pelo Appmax e abrir a conta de vendedor. Depois, liberar nesta sessão o acesso à documentação e à API do Appmax e informar a chave do ambiente de testes, pelo formulário seguro que o sistema oferece, nunca pela conversa.
+Confirmar que o pagamento on-line será pelo Appmax e abrir a conta de vendedor, informando https://erp.anagodados.com como página de vendas depois que o sistema estiver publicado. Depois, liberar nesta sessão o acesso à documentação e à API do Appmax e informar a chave do ambiente de testes, pelo formulário seguro que o sistema oferece, nunca pela conversa.
 
 ## Em andamento
 
@@ -42,6 +47,11 @@ selo: futuro
 Levar o banco, a configuração e a chave da aplicação para o Laravel Cloud e desligar a VPS. O roteiro já está no fim do guia de implantação.
 
 ## Entregue
+
+### Página pública de apresentação
+selo: 06/12/2026
+id: PR #10
+O endereço principal do sistema passou a apresentar o produto a quem ainda não tem conta, com os módulos, os planos, as dúvidas frequentes e botões para testar grátis e para entrar. O painel da empresa mudou para /painel. Os arquivos de publicação já usam erp.anagodados.com.
 
 ### Preços de R$ 59,90 por mês e R$ 599,00 por ano
 selo: 06/12/2026

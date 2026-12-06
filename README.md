@@ -17,6 +17,10 @@ Cada pessoa troca a própria senha em `/perfil/senha`, pelo link "Alterar senha"
 
 Todas as consultas filtram pela empresa do usuário conectado. Um registro de outra empresa responde como inexistente, e os formulários recusam clientes, fornecedores e produtos alheios.
 
+## Página de apresentação
+
+A raiz do sistema, `/`, é uma página pública que apresenta o produto, os módulos, os planos e as dúvidas frequentes, com botões para criar a conta e para entrar. Ela serve de página de vendas, inclusive no cadastro do provedor de pagamento. O painel da empresa fica em `/painel`, para onde vão o login e o cadastro.
+
 ## Assinatura
 
 Cada empresa assina um plano único, pago por mês, a R$ 59,90, ou por ano, a R$ 599,00 num único pagamento, valores definidos em `BILLING_PRICE` e `BILLING_ANNUAL_PRICE`. A empresa nova começa com um teste gratuito de `BILLING_TRIAL_DAYS` dias, e a página Assinatura mostra a situação, a data de vencimento e o plano. Quando o acesso vence, a empresa tem `BILLING_GRACE_DAYS` dias de tolerância, nos quais tudo funciona e um aviso pede a regularização. Passada a tolerância, o sistema fica somente para consulta: as páginas abrem normalmente, mas nenhum registro novo é aceito até o pagamento. Sair, trocar a senha, excluir a empresa e acessar a página Assinatura continuam liberados.
