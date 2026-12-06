@@ -52,7 +52,10 @@ async fn the_sign_up_page_is_for_guests(app: Application) -> laravel::Result<()>
     app.get("/cadastro").await.assert_inertia().component("Auth/Register");
 
     let user = User::factory().create().await?;
-    app.get("/cadastro").acting_as(&user).await.assert_redirect_to("/painel");
+    app.get("/cadastro")
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/painel");
 
     Ok(())
 }
