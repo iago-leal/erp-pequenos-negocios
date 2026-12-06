@@ -5,7 +5,7 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 ## Próximos passos
 
 - você | agora | Juntar a PR do receptor seguro | Corrige o dono dos arquivos e a conexão sem comando no receptor da VPS.
-- você | depois do merge | Reinstalar o receptor na VPS e aprovar a publicação | O receptor não se atualiza sozinho.
+- você | depois do merge | Aprovar a publicação no GitHub | Não é preciso entrar na VPS.
 - você | uma vez | Conferir a proteção do ambiente production e da main | É ela que impede uma publicação sem a sua aprovação.
 - você | antes de abrir para clientes | Ativar o envio de e-mails | Sem isso, quem esquece a senha não recebe o link de recuperação.
 - você | para o pagamento on-line | Obter da Appmax as credenciais da API e do sandbox | O cadastro de vendedor já foi feito.
@@ -16,11 +16,11 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 
 ### Juntar a PR do receptor seguro
 selo: agora
-A conferência na VPS achou dois problemas no receptor: os arquivos recebidos ficavam com o dono do runner do GitHub, um usuário comum na VPS, e uma conexão sem comando dava erro em vez de recusa. A PR corrige os dois e passa a aceitar só o comando exato que o fluxo envia.
+A conferência na VPS achou dois problemas no receptor: os arquivos recebidos ficavam com o dono do runner do GitHub, um usuário comum na VPS, e uma conexão sem comando dava erro em vez de recusa. A PR corrige os dois, passa a aceitar só o comando exato que o fluxo envia e faz o receptor se atualizar sozinho a cada publicação.
 
-### Reinstalar o receptor na VPS e aprovar a publicação
+### Aprovar a publicação no GitHub
 selo: depois do merge
-Antes de aprovar a publicação que o merge dispara, reinstalar o receptor baixando-o do commit da main, como a seção «Atualizar o receptor na VPS» do guia descreve. Só então aprovar a publicação no GitHub.
+O merge dispara uma publicação que espera a sua aprovação em Actions. Ela instala sozinha o receptor novo na VPS, sem acesso manual.
 
 ### Conferir a proteção do ambiente production e da main
 selo: uma vez
@@ -40,7 +40,7 @@ O cadastro de vendedor já foi feito. Falta saber, com a Appmax, como gerar o cl
 
 ### Receptor seguro na VPS
 selo: em revisão
-O receptor da chave de publicação passa a deixar tudo o que recebe com o root como dono e a aceitar só o comando exato do fluxo de publicação. Um teste novo no CI cobre os casos de recusa e a entrega de uma versão.
+O receptor da chave de publicação passa a deixar tudo o que recebe com o root como dono, a aceitar só o comando exato do fluxo de publicação e a se atualizar sozinho a cada versão. Um teste novo no CI cobre os casos de recusa e a entrega de uma versão.
 
 ## Falta entregar
 

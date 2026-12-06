@@ -2,7 +2,7 @@
 # Comando forçado da chave de publicação na VPS, instalado como /usr/local/sbin/erp-receber e ligado à
 # chave no authorized_keys com command="/usr/local/sbin/erp-receber",restrict. Só aceita o comando
 # exato que o fluxo Publicação envia, "publicar <commit>", lê a pasta da versão pela entrada padrão e
-# roda o publicar.sh dela. Esta cópia não se atualiza sozinha: veja docs/implantacao-vps.md.
+# roda o publicar.sh dela, que instala a versão nova deste arquivo quando ele muda.
 set -euo pipefail
 umask 022
 

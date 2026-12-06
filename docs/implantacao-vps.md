@@ -84,19 +84,11 @@ O teste [deploy/testes/receber.sh](../deploy/testes/receber.sh) cobre esses caso
 sudo bash deploy/testes/receber.sh
 ```
 
-### Atualizar o receptor na VPS
+### Atualização do receptor
 
-O receptor instalado em `/usr/local/sbin/erp-receber` não se atualiza com as publicações. Sempre que o `deploy/receber.sh` mudar, reinstale-o à mão, como root, **antes** de aprovar a publicação seguinte, baixando-o do commit da `main` que traz a mudança:
+O receptor instalado em `/usr/local/sbin/erp-receber` se atualiza sozinho. Cada versão traz o `receber.sh`, e o `publicar.sh` o instala no lugar do atual quando ele muda, com o root como dono. Por isso, o uso normal não exige entrar na VPS: basta aprovar cada publicação no GitHub.
 
-```bash
-commit=<commit da main com o receber.sh novo>
-t=$(mktemp)
-curl -fsSL "https://raw.githubusercontent.com/iago-leal/erp-pequenos-negocios/$commit/deploy/receber.sh" -o "$t"
-cat "$t"
-install -o root -g root -m 755 "$t" /usr/local/sbin/erp-receber && rm -f "$t"
-```
-
-Confira o conteúdo mostrado pelo `cat` antes do `install`. Baixar do GitHub, em vez de copiar da pasta da versão, evita depender de arquivos que uma versão antiga do receptor tenha extraído com outro dono.
+O receptor novo vale a partir da publicação seguinte, porque a versão que o traz já foi recebida pelo anterior. Para não depender do receptor anterior, o `publicar.sh` também passa a pasta da versão para o root antes de qualquer outro passo.
 
 ### O que protege a publicação
 
