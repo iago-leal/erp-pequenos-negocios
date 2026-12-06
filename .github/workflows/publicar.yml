@@ -26,7 +26,8 @@ jobs:
              github.event.workflow_run.event == 'push' &&
              github.event.workflow_run.head_branch == 'main' &&
              github.event.workflow_run.head_repository.full_name == github.repository)
-        runs-on: ubuntu-latest
+        # Versão fixa: o binário compilado aqui roda no Debian da imagem, que não pode ter glibc mais antiga.
+        runs-on: ubuntu-24.04
         timeout-minutes: 45
         environment:
             name: production
@@ -35,14 +36,36 @@ jobs:
             VERSAO: ${{ github.event.workflow_run.head_sha || github.sha }}
             # Impressão digital da chave ED25519 da VPS, conferida antes de qualquer conexão.
             VPS_FINGERPRINT: SHA256:rFfdF/juPSdyPot1No9BYvrKGlB0WDHsT/x0Vct6aNY
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            # Como no CI: o .cargo/config.toml manda a compilação para fora do target/, que é o que o cache guarda.
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
         steps:
             - uses: actions/checkout@v7
               with:
                   ref: ${{ env.VERSAO }}
                   persist-credentials: false
 
-            - name: Compilar a imagem
-              run: docker build --tag "erp-pequenos-negocios:$VERSAO" .
+            - uses: dtolnay/rust-toolchain@stable
+
+            # Guarda as dependências já compiladas entre publicações: só o que mudou é recompilado.
+            - uses: Swatinem/rust-cache@v2
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Compilar
+              run: |
+                  npm ci
+                  npm run build
+                  cargo build --release --locked
+
+            - name: Montar a imagem
+              run: |
+                  bash deploy/montar-artefatos.sh
+                  docker build --build-arg ORIGEM=pronto --tag "erp-pequenos-negocios:$VERSAO" .
 
             - name: Montar a versão
               run: |
