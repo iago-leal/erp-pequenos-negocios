@@ -10,6 +10,8 @@ O ERP é multiempresa: cada negócio cria a própria conta em `/cadastro` e só 
 - redefinir a senha de quem a esqueceu, em Equipe, pelo link "Redefinir senha", o que encerra as sessões abertas com a conta dessa pessoa;
 - alterar o nome e o documento da empresa.
 
+Quem esquece a senha pede, na tela de login, um link de redefinição pelo e-mail. O link vale por 60 minutos e por um único uso, e a redefinição encerra as sessões abertas com a conta. A resposta ao pedido é a mesma para qualquer e-mail, de modo que o formulário não revela quem tem cadastro.
+
 Cada pessoa troca a própria senha em `/perfil/senha`, pelo link "Alterar senha" no menu. A troca exige a senha atual e encerra as outras sessões abertas com a conta. Por isso, quem recebe uma senha provisória do responsável, ao entrar na equipe ou depois de uma redefinição, deve trocá-la no primeiro acesso.
 
 Todas as consultas filtram pela empresa do usuário conectado. Um registro de outra empresa responde como inexistente, e os formulários recusam clientes, fornecedores e produtos alheios.
@@ -77,6 +79,8 @@ npm run dev
 
 A aplicação fica disponível em `http://127.0.0.1:8000`.
 
+Em desenvolvimento, `MAIL_MAILER=log` não envia e-mails: o link de recuperação de senha aparece no terminal, na saída do worker de filas.
+
 ## Testes e verificações
 
 Os testes recriam o banco a cada execução. Por isso, aponte-os para um banco separado: crie um arquivo `.env.testing`, que substitui o `.env` durante os testes, com outro `DATABASE_URL`.
@@ -119,6 +123,9 @@ npm run check
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://postgres:postgres@127.0.0.1/erp` | Conexão com o PostgreSQL |
 | `BUSINESS_TIMEZONE` | `America/Sao_Paulo` | Fuso horário que define "hoje" em vendas, vencimentos e no painel |
+| `MAIL_MAILER` | `log` | Envio de e-mails. Use `resend` em produção; com `log`, os e-mails só aparecem no log da aplicação |
+| `RESEND_API_KEY` | vazio | Chave da API do Resend |
+| `MAIL_FROM_ADDRESS` | `hello@example.com` | Remetente dos e-mails, de um domínio verificado no Resend |
 | `TRUSTED_PROXIES` | vazio | Endereços dos proxies reversos à frente da aplicação, separados por vírgula, como `127.0.0.1` na VPS |
 
 ## Implantação

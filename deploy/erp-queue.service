@@ -1,0 +1,23 @@
+[Unit]
+Description=ERP Pequenos Negócios (fila)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=erp
+Group=erp
+WorkingDirectory=/srv/erp
+ExecStart=/srv/erp/target/release/erp-pequenos-negocios queue:work
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+# The worker finishes the jobs in flight before stopping.
+TimeoutStopSec=150
+
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

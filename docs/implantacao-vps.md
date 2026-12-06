@@ -1,6 +1,6 @@
 # Implantação em uma VPS
 
-Este guia publica o ERP em uma VPS com Ubuntu 24.04. A aplicação roda como um serviço do systemd, o PostgreSQL fica na mesma máquina e o Caddy recebe as requisições, cuida do HTTPS e as repassa para a aplicação.
+Este guia publica o ERP em uma VPS com Ubuntu 24.04. A aplicação e a fila, que envia os e-mails, rodam como serviços do systemd, o PostgreSQL fica na mesma máquina e o Caddy recebe as requisições, cuida do HTTPS e as repassa para a aplicação.
 
 Os comandos que começam com `sudo` são executados por um usuário administrador. Os demais são executados pelo usuário `erp`, criado no passo 2.
 
@@ -9,6 +9,7 @@ Os comandos que começam com `sudo` são executados por um usuário administrado
 - VPS com Ubuntu 24.04 e pelo menos 1 GB de memória
 - Um domínio, ou subdomínio, apontando para o IP da VPS por um registro DNS do tipo A
 - Acesso ao repositório no GitHub
+- Uma conta no [Resend](https://resend.com), com o seu domínio verificado, para enviar os e-mails de recuperação de senha
 
 ## 1. Instale os pacotes do sistema
 
@@ -40,10 +41,10 @@ sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapf
 sudo adduser --system --group --home /srv/erp --shell /bin/bash erp
 ```
 
-Permita que esse usuário reinicie o serviço da aplicação sem senha, o que o script de atualização usa:
+Permita que esse usuário reinicie os serviços da aplicação e da fila sem senha, o que o script de atualização usa:
 
 ```bash
-echo 'erp ALL=(root) NOPASSWD: /usr/bin/systemctl restart erp' | sudo tee /etc/sudoers.d/erp
+printf '%s\n' 'erp ALL=(root) NOPASSWD: /usr/bin/systemctl restart erp' 'erp ALL=(root) NOPASSWD: /usr/bin/systemctl restart erp-queue' | sudo tee /etc/sudoers.d/erp
 ```
 
 Entre como o usuário `erp` e instale o Rust:
@@ -78,7 +79,7 @@ cd /srv/erp && git clone git@github.com:iago-leal/erp-pequenos-negocios.git .
 cp .env.production.example .env
 ```
 
-Edite o `.env` e ajuste `APP_URL` para o seu domínio e `DATABASE_URL` para a senha escolhida no passo 3. Em seguida, compile a aplicação e gere a chave de criptografia, que fica gravada no `.env`. Guarde uma cópia dessa chave em local seguro: sem ela, as sessões e os dados criptografados se perdem.
+Edite o `.env` e ajuste `APP_URL` para o seu domínio e `DATABASE_URL` para a senha escolhida no passo 3. Para o envio de e-mails, preencha `RESEND_API_KEY` com a chave criada no painel do Resend e `MAIL_FROM_ADDRESS` com um endereço do domínio verificado nele. O `APP_URL` precisa ser exatamente o endereço público do sistema, porque os links enviados por e-mail partem dele. Em seguida, compile a aplicação e gere a chave de criptografia, que fica gravada no `.env`. Guarde uma cópia dessa chave em local seguro: sem ela, as sessões e os dados criptografados se perdem.
 
 ```bash
 npm ci && npm run build && cargo build --release --locked
@@ -94,12 +95,12 @@ Crie as tabelas:
 ./target/release/erp-pequenos-negocios migrate --force
 ```
 
-## 6. Instale o serviço
+## 6. Instale os serviços
 
-Como administrador:
+Como administrador, instale o serviço da aplicação e o da fila. A fila envia os e-mails em segundo plano; sem ela, os links de recuperação de senha não chegam.
 
 ```bash
-sudo cp /srv/erp/deploy/erp.service /etc/systemd/system/erp.service && sudo systemctl daemon-reload && sudo systemctl enable --now erp
+sudo cp /srv/erp/deploy/erp.service /srv/erp/deploy/erp-queue.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now erp erp-queue
 ```
 
 Confira se a aplicação respondeu:
@@ -126,7 +127,9 @@ Depois de enviar mudanças para a branch `main`, entre na VPS como usuário `erp
 cd /srv/erp && ./deploy/deploy.sh
 ```
 
-O script baixa o código, compila, aplica as migrações e reinicia o serviço.
+O script baixa o código, compila, aplica as migrações e reinicia a aplicação e a fila.
+
+Se a sua VPS foi instalada antes da recuperação de senha por e-mail, faça uma vez, como administrador, os passos que faltam: acrescente ao `.env` as variáveis de e-mail do `.env.production.example`, refaça a permissão de reinício do passo 2 e instale o serviço da fila do passo 6. Só então rode o script de atualização.
 
 ## Backups
 
@@ -151,12 +154,18 @@ sudo journalctl -u erp -f
 ```
 
 ```bash
-sudo systemctl status erp
+sudo journalctl -u erp-queue -f
 ```
+
+```bash
+sudo systemctl status erp erp-queue
+```
+
+Se um e-mail de recuperação não chegar, confira o log da fila: um erro do Resend, como chave inválida ou domínio não verificado, aparece ali.
 
 ## Migração futura para o Laravel Cloud
 
 1. Gere um backup com `pg_dump -Fc` e restaure-o no PostgreSQL do Laravel Cloud com `pg_restore`.
-2. No Laravel Cloud, defina as mesmas variáveis do `.env`, exceto `TRUSTED_PROXIES`, `SERVER_HOST` e `SERVER_PORT`, que a plataforma dispensa.
+2. No Laravel Cloud, defina as mesmas variáveis do `.env`, exceto `TRUSTED_PROXIES`, `SERVER_HOST` e `SERVER_PORT`, que a plataforma dispensa, e ative um worker de fila para os e-mails.
 3. Mantenha o mesmo `APP_KEY`, para que as sessões e os dados criptografados continuem válidos.
 4. Aponte o domínio para o Laravel Cloud e desligue o serviço na VPS.
