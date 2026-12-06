@@ -71,10 +71,10 @@ jobs:
               run: |
                   install -m 600 /dev/null ~/.ssh/erp_deploy
                   printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/erp_deploy
-                  # O comando termina com o commit: é o que o erp-receber lê quando a chave estiver restrita a ele.
-                  tar -cf - -C versao . | ssh -i ~/.ssh/erp_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-                      "$VPS_USER@$VPS_HOST" \
-                      "set -e; d=/srv/erp/versoes/$VERSAO; mkdir -p \$d; tar -xf - -C \$d; bash \$d/publicar.sh $VERSAO"
+                  # Na VPS, a chave só roda o erp-receber (deploy/receber.sh), que aceita exatamente
+                  # "publicar <commit>" e lê a versão pela entrada padrão. Não há shell, scp nem outro comando.
+                  tar -cf - -C versao . | ssh -T -i ~/.ssh/erp_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+                      "$VPS_USER@$VPS_HOST" "publicar $VERSAO"
 
             - name: Apagar a chave
               if: always()

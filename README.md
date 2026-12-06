@@ -155,7 +155,7 @@ npm run check
 
 ## Implantação
 
-Cada push na `main` que passa no CI é publicado na VPS pelo GitHub Actions, depois da aprovação do dono no ambiente `production`. O sistema roda em contêineres Docker atrás do Traefik que já atende a VPS. O guia [Implantação na VPS](docs/implantacao-vps.md) descreve a publicação, os comandos do dia a dia, os backups e a migração futura para o Laravel Cloud.
+Cada push na `main` que passa no CI é publicado na VPS pelo GitHub Actions, depois da aprovação do dono no ambiente `production`. O sistema roda em contêineres Docker atrás do Traefik que já atende a VPS. O guia [Implantação na VPS](docs/implantacao-vps.md) descreve a publicação, os comandos do dia a dia, os backups, a chave de publicação e a migração futura para o Laravel Cloud. O receptor da VPS, `deploy/receber.sh`, não se atualiza sozinho: quando ele mudar, reinstale-o na VPS antes de aprovar a publicação seguinte, como o guia explica.
 
 ## Organização do código
 
