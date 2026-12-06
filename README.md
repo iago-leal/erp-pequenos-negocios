@@ -17,6 +17,16 @@ Cada pessoa troca a própria senha em `/perfil/senha`, pelo link "Alterar senha"
 
 Todas as consultas filtram pela empresa do usuário conectado. Um registro de outra empresa responde como inexistente, e os formulários recusam clientes, fornecedores e produtos alheios.
 
+## Assinatura
+
+Cada empresa paga um plano único, com preço mensal definido em `BILLING_PRICE`. A empresa nova começa com um teste gratuito de `BILLING_TRIAL_DAYS` dias, e a página Assinatura mostra a situação, a data de vencimento e o plano. Quando o acesso vence, a empresa tem `BILLING_GRACE_DAYS` dias de tolerância, nos quais tudo funciona e um aviso pede a regularização. Passada a tolerância, o sistema fica somente para consulta: as páginas abrem normalmente, mas nenhum registro novo é aceito até o pagamento. Sair, trocar a senha, excluir a empresa e acessar a página Assinatura continuam liberados.
+
+O pagamento on-line ainda não existe. Enquanto isso, o pagamento recebido por fora é registrado no servidor com o comando abaixo, que estende o acesso pelo número de meses informado, a partir do vencimento atual ou de hoje, se o acesso já venceu:
+
+```bash
+./target/release/erp-pequenos-negocios subscription:pay <id-da-empresa> --months=1
+```
+
 ## Módulos
 
 - **Painel**: vendas do dia e do mês, valores em aberto a receber e a pagar, contas vencidas, produtos com estoque baixo e últimas vendas.
@@ -127,6 +137,9 @@ npm run check
 | `MAIL_MAILER` | `log` | Envio de e-mails. Use `resend` em produção; com `log`, os e-mails só aparecem no log da aplicação |
 | `RESEND_API_KEY` | vazio | Chave da API do Resend |
 | `MAIL_FROM_ADDRESS` | `hello@example.com` | Remetente dos e-mails, de um domínio verificado no Resend |
+| `BILLING_PRICE` | `49.90` | Preço mensal do plano, em reais, com ponto decimal |
+| `BILLING_TRIAL_DAYS` | `14` | Dias de teste gratuito de uma empresa nova |
+| `BILLING_GRACE_DAYS` | `7` | Dias de tolerância depois do vencimento, antes do modo somente consulta |
 | `TRUSTED_PROXIES` | vazio | Endereços dos proxies reversos à frente da aplicação, separados por vírgula, como `127.0.0.1` na VPS |
 
 ## Implantação
@@ -136,7 +149,8 @@ O guia [Implantação em uma VPS](docs/implantacao-vps.md) cobre a instalação 
 ## Organização do código
 
 - `src/models/`: modelos e factories de empresas, usuários, clientes, fornecedores, produtos, movimentações, vendas e lançamentos financeiros.
-- `src/actions/`: regras de negócio compartilhadas, como o registro e o cancelamento de vendas e a movimentação de estoque.
+- `src/actions/`: regras de negócio compartilhadas, como o registro e o cancelamento de vendas, a movimentação de estoque e o registro de pagamentos da assinatura.
+- `src/console/`: comandos de terminal, como o `subscription:pay`.
 - `src/http/handlers/`: handlers por recurso, seguindo as ações CRUD padrão.
 - `src/routes/web.rs`: rotas da aplicação, com URLs em português.
 - `database/migrations/`: migrações do banco.

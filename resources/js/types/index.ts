@@ -14,6 +14,16 @@ export interface Company {
     document: string | null;
 }
 
+export type SubscriptionStatus = 'trial' | 'active' | 'past_due' | 'blocked';
+
+export interface Subscription {
+    status: SubscriptionStatus;
+    access_until: string;
+    blocks_on: string;
+    days_left: number;
+    read_only: boolean;
+}
+
 export interface Contact {
     id: number;
     name: string;
@@ -119,7 +129,7 @@ declare module '@inertiajs/core' {
         };
         sharedPageProps: {
             name: string;
-            auth: { user: User | null; company: Company | null };
+            auth: { user: User | null; company: Company | null; subscription: Subscription | null };
         };
     }
 }

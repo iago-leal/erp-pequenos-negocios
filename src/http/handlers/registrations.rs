@@ -5,6 +5,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 
+use crate::actions::subscriptions;
 use crate::http::handlers::dashboard;
 use crate::models::{Company, Role, User};
 
@@ -44,7 +45,8 @@ pub async fn create() -> Page {
 pub async fn store(auth: Auth<User>, Valid(form): Valid<Registration>) -> laravel::Result<Redirect> {
     let user = db::transaction(async |_| {
         let company = create!(Company {
-            name: &form.company_name
+            name: &form.company_name,
+            trial_ends_on: subscriptions::trial_end()?,
         })
         .await?;
 

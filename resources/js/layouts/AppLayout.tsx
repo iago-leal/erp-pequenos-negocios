@@ -1,6 +1,9 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
+import { date } from '../lib/format';
+import type { Subscription } from '../types';
+
 const navigation = [
     { href: '/', label: 'Painel' },
     { href: '/vendas', label: 'Vendas' },
@@ -14,6 +17,7 @@ const navigation = [
 const settings = [
     { href: '/equipe', label: 'Equipe' },
     { href: '/empresa', label: 'Empresa' },
+    { href: '/assinatura', label: 'Assinatura' },
 ];
 
 function isCurrent(url: string, href: string): boolean {
@@ -25,7 +29,7 @@ function isCurrent(url: string, href: string): boolean {
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
     const page = usePage();
     const { success, error } = page.flash;
-    const { user, company } = page.props.auth;
+    const { user, company, subscription } = page.props.auth;
     const [open, setOpen] = useState(false);
 
     const renderLink = (item: { href: string; label: string }) => (
@@ -94,6 +98,7 @@ export default function AppLayout({ title, children }: { title: string; children
 
             <main className="flex-1 px-4 py-6 sm:px-8 lg:ml-60">
                 <div className="mx-auto max-w-6xl">
+                    {subscription && <SubscriptionBanner subscription={subscription} />}
                     {typeof success === 'string' && (
                         <div
                             role="status"
@@ -113,6 +118,45 @@ export default function AppLayout({ title, children }: { title: string; children
                     {children}
                 </div>
             </main>
+        </div>
+    );
+}
+
+function days(count: number): string {
+    return count === 1 ? '1 dia' : `${count} dias`;
+}
+
+function SubscriptionBanner({ subscription }: { subscription: Subscription }) {
+    const { status, days_left, access_until, blocks_on } = subscription;
+
+    let message: string;
+    let tone = 'border-amber-200 bg-amber-50 text-amber-900';
+
+    if (status === 'blocked') {
+        message =
+            'A assinatura venceu e o sistema está somente para consulta. Regularize o pagamento para voltar a registrar.';
+        tone = 'border-red-200 bg-red-50 text-red-800';
+    } else if (status === 'past_due') {
+        message = `A assinatura venceu em ${date(access_until)}. Regularize até ${date(blocks_on)} para não perder o acesso para registrar.`;
+    } else if (status === 'trial' && days_left <= 7) {
+        message =
+            days_left === 0
+                ? 'O período de teste termina hoje.'
+                : `O período de teste termina em ${days(days_left)}, em ${date(access_until)}.`;
+        tone = 'border-sky-200 bg-sky-50 text-sky-900';
+    } else {
+        return null;
+    }
+
+    return (
+        <div
+            role="status"
+            className={`mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border px-4 py-3 text-sm ${tone}`}
+        >
+            <span>{message}</span>
+            <Link href="/assinatura" className="font-medium underline underline-offset-2">
+                Ver assinatura
+            </Link>
         </div>
     );
 }
