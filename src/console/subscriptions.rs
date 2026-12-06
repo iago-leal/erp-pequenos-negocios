@@ -11,8 +11,13 @@ pub async fn pay(
     /// How many months the payment covers.
     #[arg(long, default_value_t = 1)]
     months: i64,
+    /// The payment is for the annual plan, which covers 12 months.
+    #[arg(long, conflicts_with = "months")]
+    annual: bool,
     console: &mut Console,
 ) -> laravel::Result<u8> {
+    let months = if annual { 12 } else { months };
+
     if months < 1 {
         console.error("Informe pelo menos 1 mês.");
 

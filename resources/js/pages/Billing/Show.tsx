@@ -21,16 +21,20 @@ const statusTone = {
 
 export default function BillingShow({
     price,
+    annual_price,
     trial_days,
     grace_days,
     can_manage,
 }: {
     price: string;
+    annual_price: string;
     trial_days: number;
     grace_days: number;
     can_manage: boolean;
 }) {
     const { subscription } = usePage().props.auth;
+    const yearOfMonths = Number(price) * 12;
+    const savings = yearOfMonths - Number(annual_price);
 
     return (
         <AppLayout title="Assinatura">
@@ -59,11 +63,7 @@ export default function BillingShow({
 
             <section className={`${card} mt-6 p-6`}>
                 <h2 className="text-base font-semibold">Plano único</h2>
-                <p className="mt-1 text-2xl font-semibold text-emerald-800">
-                    {money(price)}
-                    <span className="text-sm font-normal text-zinc-500"> por mês</span>
-                </p>
-                <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-zinc-600">
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-zinc-600">
                     <li>Todos os módulos: vendas, produtos, estoque, financeiro, clientes e fornecedores.</li>
                     <li>Equipe sem limite de pessoas.</li>
                     <li>{trial_days} dias de teste gratuito ao cadastrar a empresa.</li>
@@ -72,7 +72,36 @@ export default function BillingShow({
                         somente para consulta até o pagamento, sem perder nenhum dado.
                     </li>
                 </ul>
-                <p className="mt-4 rounded-md bg-zinc-50 px-4 py-3 text-sm text-zinc-600">
+
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-lg border border-zinc-200 p-5">
+                        <p className="text-sm font-medium text-zinc-500">Mensal</p>
+                        <p className="mt-1 text-2xl font-semibold text-emerald-800">
+                            {money(price)}
+                            <span className="text-sm font-normal text-zinc-500"> por mês</span>
+                        </p>
+                        <p className="mt-2 text-sm text-zinc-600">Paga mês a mês, sem fidelidade.</p>
+                    </div>
+                    <div className="rounded-lg border-2 border-emerald-600 p-5">
+                        <p className="flex items-center justify-between text-sm font-medium text-zinc-500">
+                            Anual
+                            {savings > 0 && (
+                                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+                                    Economize {money(savings)}
+                                </span>
+                            )}
+                        </p>
+                        <p className="mt-1 text-2xl font-semibold text-emerald-800">
+                            {money(annual_price)}
+                            <span className="text-sm font-normal text-zinc-500"> por ano</span>
+                        </p>
+                        <p className="mt-2 text-sm text-zinc-600">
+                            Equivale a {money(Number(annual_price) / 12)} por mês, num único pagamento.
+                        </p>
+                    </div>
+                </div>
+
+                <p className="mt-6 rounded-md bg-zinc-50 px-4 py-3 text-sm text-zinc-600">
                     {can_manage
                         ? 'O pagamento on-line estará disponível em breve. Até lá, fale com o suporte para pagar e liberar o acesso.'
                         : 'Só o responsável pela empresa pode tratar do pagamento.'}

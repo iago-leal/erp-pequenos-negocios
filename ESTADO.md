@@ -6,7 +6,6 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 
 - você | agora | Publicar o sistema na VPS | Seguir o guia de implantação do repositório, do passo 1 ao 7.
 - você | antes de abrir para clientes | Ativar o envio de e-mails | Sem isso, quem esquece a senha não recebe o link de recuperação.
-- você | antes de abrir para clientes | Definir o preço do plano | O sistema mostra R$ 49,90 por mês e 14 dias de teste até que outro valor seja configurado.
 - você | para o pagamento on-line | Abrir a conta no Appmax e liberar o acesso | Sem a conta e a chave de testes, o pagamento on-line não pode ser construído.
 - depois | quando o Appmax estiver liberado | Pagamento on-line pelo Appmax | Até lá, cada pagamento é registrado à mão por um comando no servidor.
 - depois | quando a VPS não der conta | Mudar para o Laravel Cloud | O guia de implantação já descreve a mudança.
@@ -26,10 +25,6 @@ Criar uma conta no Resend, verificar nele o domínio do sistema e gerar uma chav
 
 Sem esse passo, o pedido de recuperação de senha parece funcionar, mas o e-mail nunca chega.
 
-### Definir o preço do plano
-selo: antes de abrir
-Decidir o preço mensal, os dias de teste gratuito e os dias de tolerância depois do vencimento. Os valores entram no arquivo de configuração da VPS, sem mudar o código, e hoje valem R$ 49,90, 14 dias e 7 dias.
-
 ### Abrir a conta no Appmax e liberar o acesso
 selo: decisão
 Confirmar que o pagamento on-line será pelo Appmax e abrir a conta de vendedor. Depois, liberar nesta sessão o acesso à documentação e à API do Appmax e informar a chave do ambiente de testes, pelo formulário seguro que o sistema oferece, nunca pela conversa.
@@ -47,6 +42,11 @@ selo: futuro
 Levar o banco, a configuração e a chave da aplicação para o Laravel Cloud e desligar a VPS. O roteiro já está no fim do guia de implantação.
 
 ## Entregue
+
+### Preços de R$ 59,90 por mês e R$ 599,00 por ano
+selo: 06/12/2026
+id: PR #9
+A página Assinatura mostra os dois planos lado a lado, com a economia do anual. O comando de pagamento manual ganhou a opção do plano anual, que libera 12 meses.
 
 ### Assinatura com teste gratuito e modo somente consulta
 selo: 06/12/2026

@@ -40,6 +40,8 @@ async fn a_new_company_starts_with_a_fourteen_day_trial(app: Application) -> lar
         .await
         .assert_inertia()
         .component("Billing/Show")
+        .equals("price", "59.90")
+        .equals("annual_price", "599.00")
         .equals("auth.subscription.status", "trial")
         .equals("auth.subscription.days_left", 14)
         .equals("auth.subscription.read_only", false);
@@ -155,6 +157,24 @@ async fn a_payment_needs_at_least_one_month(app: Application) -> laravel::Result
         .assert_failed();
 
     assert_eq!(Company::find_or_fail(company.id).await?.paid_until, None);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_annual_payment_covers_twelve_months(app: Application) -> laravel::Result<()> {
+    let company = Company::factory().expired(30).create().await?;
+
+    app.command(&format!("subscription:pay {} --annual", company.id))
+        .await
+        .assert_successful();
+
+    let paid = Company::find_or_fail(company.id).await?;
+
+    assert_eq!(
+        paid.paid_until,
+        Some(support::today()?.yesterday()?.checked_add(12.months())?)
+    );
 
     Ok(())
 }
