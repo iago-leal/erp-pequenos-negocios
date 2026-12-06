@@ -1,0 +1,57 @@
+name: Diagnóstico da VPS
+
+# Só lê o estado da VPS, sem alterar nada, para planejar a instalação ao lado
+# dos serviços que já rodam nela.
+on:
+    workflow_dispatch:
+    push:
+        branches: [claude/diagnostico-vps]
+
+permissions:
+    contents: read
+
+jobs:
+    diagnostico:
+        name: Diagnóstico
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Prepara o acesso SSH
+              env:
+                  VPS_HOST: ${{ secrets.VPS_HOST }}
+                  VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+              run: |
+                  test -n "$VPS_HOST" || { echo "Falta o segredo VPS_HOST"; exit 1; }
+                  test -n "$VPS_SSH_KEY" || { echo "Falta o segredo VPS_SSH_KEY"; exit 1; }
+                  install -m 700 -d ~/.ssh
+                  printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+                  chmod 600 ~/.ssh/id_ed25519
+                  ssh-keyscan -T 15 -t ed25519 "$VPS_HOST" > ~/.ssh/known_hosts
+                  echo "Impressão digital da chave do servidor:"
+                  ssh-keygen -lf ~/.ssh/known_hosts
+
+            - name: Lê o estado da VPS
+              env:
+                  VPS_HOST: ${{ secrets.VPS_HOST }}
+                  VPS_USER: ${{ secrets.VPS_USER }}
+              run: |
+                  ssh -o BatchMode=yes "${VPS_USER:-root}@$VPS_HOST" 'bash -s' <<'REMOTO'
+                  S=""; [ "$(id -u)" -ne 0 ] && S="sudo -n"
+                  secao() { printf '\n===== %s =====\n' "$1"; }
+                  secao "Sistema"; . /etc/os-release; echo "$PRETTY_NAME ($(uname -m)), usuário $(id -un)"
+                  secao "Recursos"; nproc; free -h; df -h /
+                  secao "Portas em escuta"; $S ss -ltnp | awk 'NR==1 || /LISTEN/'
+                  secao "Serviços ativos"; systemctl list-units --type=service --state=running --no-pager --no-legend | awk '{print $1}'
+                  secao "Programas"
+                  for p in caddy nginx apache2 docker cloudflared psql cargo node npm git; do
+                      printf '%-12s %s\n' "$p" "$(command -v $p || echo '-')"
+                  done
+                  secao "Sites do Caddy"; [ -d /etc/caddy ] && $S grep -rhE '^[^#[:space:]].*\{\s*$' /etc/caddy 2>/dev/null || echo "-"
+                  secao "Sites do Nginx"; [ -d /etc/nginx ] && $S grep -rhE '^\s*(server_name|listen)\s' /etc/nginx 2>/dev/null | sort -u || echo "-"
+                  secao "Contêineres Docker"; command -v docker >/dev/null && $S docker ps --format '{{.Names}}  {{.Image}}  {{.Ports}}' || echo "-"
+                  secao "PostgreSQL"; systemctl is-active postgresql 2>/dev/null || true
+                  command -v psql >/dev/null && psql --version
+                  $S -u postgres psql -Atc 'SELECT datname FROM pg_database WHERE NOT datistemplate' 2>/dev/null || true
+                  secao "Instalação do ERP"; id erp 2>/dev/null || echo "sem usuário erp"; ls -d /srv/* 2>/dev/null || echo "/srv vazio"
+                  secao "Sudo sem senha"; if [ -z "$S" ]; then echo "conectado como root"; elif sudo -n true 2>/dev/null; then echo "sim"; else echo "não"; fi
+                  REMOTO
