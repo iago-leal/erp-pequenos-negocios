@@ -151,11 +151,11 @@ npm run check
 | `BILLING_ANNUAL_PRICE` | `599.00` | Preço do plano anual, pago de uma vez, em reais, com ponto decimal |
 | `BILLING_TRIAL_DAYS` | `14` | Dias de teste gratuito de uma empresa nova |
 | `BILLING_GRACE_DAYS` | `7` | Dias de tolerância depois do vencimento, antes do modo somente consulta |
-| `TRUSTED_PROXIES` | vazio | Endereços dos proxies reversos à frente da aplicação, separados por vírgula, como `127.0.0.1` na VPS |
+| `TRUSTED_PROXIES` | vazio | Endereços dos proxies reversos à frente da aplicação, separados por vírgula, como a rede do Traefik na VPS |
 
 ## Implantação
 
-O guia [Implantação em uma VPS](docs/implantacao-vps.md) cobre a instalação em um servidor Ubuntu com PostgreSQL e Caddy, as atualizações, os backups e a migração futura para o Laravel Cloud.
+Cada push na `main` que passa no CI é publicado na VPS pelo GitHub Actions, depois da aprovação do dono no ambiente `production`. O sistema roda em contêineres Docker atrás do Traefik que já atende a VPS. O guia [Implantação na VPS](docs/implantacao-vps.md) descreve a publicação, os comandos do dia a dia, os backups e a migração futura para o Laravel Cloud.
 
 ## Organização do código
 
