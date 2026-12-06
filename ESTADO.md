@@ -4,7 +4,7 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 
 ## Próximos passos
 
-- você | agora | Conferir a impressão digital da VPS e juntar a PR #12 | Sem a junção, a publicação automática não existe.
+- você | agora | Juntar a PR #12 | Sem a junção, a publicação automática não existe.
 - você | depois do merge | Aprovar a primeira publicação | No GitHub, em Actions, o fluxo Publicação espera a sua aprovação.
 - você | depois da primeira publicação | Restringir a chave de publicação | Feito na VPS, pela sessão de lá, como o guia descreve.
 - você | antes de abrir para clientes | Ativar o envio de e-mails | Sem isso, quem esquece a senha não recebe o link de recuperação.
@@ -14,9 +14,9 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 
 ## Depende de você
 
-### Conferir a impressão digital da VPS e juntar a PR #12
+### Juntar a PR #12
 selo: agora
-O fluxo de publicação só se conecta à VPS se a chave dela tiver a impressão digital SHA256:rFfdF/juPSdyPot1No9BYvrKGlB0WDHsT/x0Vct6aNY. Na mensagem recebida, dois caracteres vieram como Ø e foram lidos como zero. Confirme o valor e peça a junção da PR.
+O fluxo de publicação só se conecta à VPS se a chave dela tiver a impressão digital SHA256:rFfdF/juPSdyPot1No9BYvrKGlB0WDHsT/x0Vct6aNY, conferida com a captura da saída da VPS. Falta pedir a junção da PR.
 
 ### Aprovar a primeira publicação
 selo: depois do merge
