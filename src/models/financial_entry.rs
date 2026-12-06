@@ -6,7 +6,7 @@ use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Customer, Supplier};
+use crate::models::{Company, Customer, Supplier};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -18,6 +18,7 @@ pub enum EntryKind {
 #[model]
 pub struct FinancialEntry {
     pub id: u64,
+    pub company_id: u64,
     pub kind: EntryKind,
     pub description: String,
     pub amount: Decimal,
@@ -30,6 +31,8 @@ pub struct FinancialEntry {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
+    #[belongs_to]
+    pub company: BelongsTo<Company>,
     #[belongs_to]
     pub customer: BelongsTo<Option<Customer>>,
     #[belongs_to]
@@ -56,6 +59,7 @@ pub struct FinancialEntryFactory;
 impl FinancialEntryFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<FinancialEntry> {
         create!(FinancialEntry {
+            company: Company::factory(),
             kind: EntryKind::Payable,
             description: fake.sentence(),
             amount: fake.decimal(10..500, 2),

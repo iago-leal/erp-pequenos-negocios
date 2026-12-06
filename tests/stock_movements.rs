@@ -1,4 +1,4 @@
-use app::models::{EntryKind, FinancialEntry, Product, Supplier, User};
+use app::models::{Company, EntryKind, FinancialEntry, Product, Supplier, User};
 use laravel::model::create;
 use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
@@ -6,8 +6,11 @@ use laravel::testing::prelude::*;
 #[laravel::test]
 async fn an_entry_adds_stock_updates_the_cost_and_can_create_a_payable(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let supplier = Supplier::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(10) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let supplier = Supplier::factory().recycle(&company).create().await?;
+    let product = create!(Product::factory() { stock: Decimal::from(10) })
+        .recycle(&company)
+        .await?;
 
     app.post("/estoque")
         .acting_as(&user)
@@ -38,7 +41,10 @@ async fn an_entry_adds_stock_updates_the_cost_and_can_create_a_payable(app: Appl
 #[laravel::test]
 async fn an_exit_cannot_take_more_than_the_stock(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(3) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = create!(Product::factory() { stock: Decimal::from(3) })
+        .recycle(&company)
+        .await?;
 
     app.post("/estoque")
         .acting_as(&user)
@@ -58,7 +64,10 @@ async fn an_exit_cannot_take_more_than_the_stock(app: Application) -> laravel::R
 #[laravel::test]
 async fn an_adjustment_sets_the_counted_stock(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(12) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = create!(Product::factory() { stock: Decimal::from(12) })
+        .recycle(&company)
+        .await?;
 
     app.post("/estoque")
         .acting_as(&user)

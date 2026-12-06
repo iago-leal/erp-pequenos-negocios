@@ -3,19 +3,29 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    customers, dashboard, entry_payments, financial_entries, products, sale_cancellations, sales, sessions,
-    stock_movements, suppliers,
+    companies, customers, dashboard, entry_payments, financial_entries, products, registrations, sale_cancellations,
+    sales, sessions, stock_movements, suppliers, team_members,
 };
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);
         route.post("/login", sessions::store);
+        route.get("/cadastro", registrations::create);
+        route.post("/cadastro", registrations::store);
     });
 
     route.middleware(Authenticate).group(|route| {
         route.get("/", dashboard::show);
         route.post("/logout", sessions::destroy);
+
+        route.get("/empresa", companies::edit);
+        route.put("/empresa", companies::update);
+
+        route.get("/equipe", team_members::index);
+        route.get("/equipe/nova-pessoa", team_members::create);
+        route.post("/equipe", team_members::store);
+        route.delete("/equipe/{user}", team_members::destroy);
 
         route.get("/clientes", customers::index);
         route.get("/clientes/novo", customers::create);

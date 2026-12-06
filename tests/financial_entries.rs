@@ -1,4 +1,4 @@
-use app::models::{FinancialEntry, Product, Sale, User};
+use app::models::{Company, FinancialEntry, Product, Sale, User};
 use laravel::model::create;
 use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
@@ -48,7 +48,8 @@ async fn an_entry_needs_a_positive_amount(app: Application) -> laravel::Result<(
 #[laravel::test]
 async fn an_entry_can_be_paid_and_the_payment_reversed(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let entry = FinancialEntry::factory().create().await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let entry = FinancialEntry::factory().recycle(&company).create().await?;
 
     app.post(format!("/financeiro/{}/pagamento", entry.id))
         .acting_as(&user)
@@ -72,7 +73,10 @@ async fn an_entry_can_be_paid_and_the_payment_reversed(app: Application) -> lara
 #[laravel::test]
 async fn entries_from_sales_cannot_be_deleted(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(5) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = create!(Product::factory() { stock: Decimal::from(5) })
+        .recycle(&company)
+        .await?;
 
     app.post("/vendas")
         .acting_as(&user)
@@ -103,9 +107,16 @@ async fn entries_from_sales_cannot_be_deleted(app: Application) -> laravel::Resu
 #[laravel::test]
 async fn the_index_summarises_open_and_paid_entries(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    create!(FinancialEntry::factory().receivable() { amount: Decimal::from(100) }).await?;
-    create!(FinancialEntry::factory() { amount: Decimal::from(40) }).await?;
-    create!(FinancialEntry::factory().paid() { amount: Decimal::from(25) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    create!(FinancialEntry::factory().receivable() { amount: Decimal::from(100) })
+        .recycle(&company)
+        .await?;
+    create!(FinancialEntry::factory() { amount: Decimal::from(40) })
+        .recycle(&company)
+        .await?;
+    create!(FinancialEntry::factory().paid() { amount: Decimal::from(25) })
+        .recycle(&company)
+        .await?;
 
     app.get("/financeiro")
         .acting_as(&user)

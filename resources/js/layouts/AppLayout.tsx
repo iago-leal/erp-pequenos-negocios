@@ -11,6 +11,11 @@ const navigation = [
     { href: '/fornecedores', label: 'Fornecedores' },
 ];
 
+const settings = [
+    { href: '/equipe', label: 'Equipe' },
+    { href: '/empresa', label: 'Empresa' },
+];
+
 function isCurrent(url: string, href: string): boolean {
     const path = url.split('?')[0];
 
@@ -20,10 +25,10 @@ function isCurrent(url: string, href: string): boolean {
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
     const page = usePage();
     const { success, error } = page.flash;
-    const user = page.props.auth.user;
+    const { user, company } = page.props.auth;
     const [open, setOpen] = useState(false);
 
-    const links = navigation.map((item) => (
+    const renderLink = (item: { href: string; label: string }) => (
         <Link
             key={item.href}
             href={item.href}
@@ -34,7 +39,7 @@ export default function AppLayout({ title, children }: { title: string; children
         >
             {item.label}
         </Link>
-    ));
+    );
 
     return (
         <div className="min-h-screen bg-zinc-50 text-zinc-900 lg:flex">
@@ -42,8 +47,11 @@ export default function AppLayout({ title, children }: { title: string; children
 
             <aside className="bg-emerald-900 lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col">
                 <div className="flex items-center justify-between px-5 py-4">
-                    <Link href="/" className="text-lg font-semibold text-white">
-                        {page.props.name}
+                    <Link href="/" className="min-w-0">
+                        <span className="block truncate text-lg font-semibold text-white">
+                            {company?.name ?? page.props.name}
+                        </span>
+                        {company && <span className="block text-xs text-emerald-200">{page.props.name}</span>}
                     </Link>
                     <button
                         type="button"
@@ -53,7 +61,13 @@ export default function AppLayout({ title, children }: { title: string; children
                         Menu
                     </button>
                 </div>
-                <nav className={`${open ? 'block' : 'hidden'} space-y-1 px-3 pb-4 lg:block lg:flex-1`}>{links}</nav>
+                <nav className={`${open ? 'block' : 'hidden'} space-y-1 px-3 pb-4 lg:block lg:flex-1`}>
+                    {navigation.map(renderLink)}
+                    <p className="px-3 pt-4 pb-1 text-xs font-semibold tracking-wide text-emerald-300 uppercase">
+                        Configurações
+                    </p>
+                    {settings.map(renderLink)}
+                </nav>
                 {user && (
                     <div className={`${open ? 'block' : 'hidden'} border-t border-emerald-800 px-5 py-4 lg:block`}>
                         <p className="truncate text-sm font-medium text-white">{user.name}</p>

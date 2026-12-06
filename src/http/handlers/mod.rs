@@ -1,10 +1,13 @@
+pub mod companies;
 pub mod customers;
 pub mod dashboard;
 pub mod entry_payments;
 pub mod financial_entries;
 pub mod products;
+pub mod registrations;
 pub mod sale_cancellations;
 pub mod sales;
 pub mod sessions;
 pub mod stock_movements;
 pub mod suppliers;
+pub mod team_members;

@@ -1,11 +1,20 @@
-use app::models::{Customer, Supplier, User};
+use app::models::{Company, Customer, Supplier, User};
 use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn customers_are_listed_and_searchable(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    laravel::model::create!(Customer { name: "Maria da Silva" }).await?;
-    laravel::model::create!(Customer { name: "João Souza" }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    laravel::model::create!(Customer {
+        company: &company,
+        name: "Maria da Silva"
+    })
+    .await?;
+    laravel::model::create!(Customer {
+        company: &company,
+        name: "João Souza"
+    })
+    .await?;
 
     app.get("/clientes?search=Maria")
         .acting_as(&user)
@@ -61,7 +70,8 @@ async fn a_customer_needs_a_name(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn a_customer_can_be_updated_and_deleted(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let customer = Customer::factory().create().await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let customer = Customer::factory().recycle(&company).create().await?;
 
     app.put(format!("/clientes/{}", customer.id))
         .acting_as(&user)

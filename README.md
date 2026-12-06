@@ -2,6 +2,15 @@
 
 Sistema de gestão para pequenos negócios, construído com [Laravel for Rust](https://laravel.com/rust/docs) e uma interface em Inertia, React, TypeScript e Tailwind. O banco de dados é o PostgreSQL.
 
+## Várias empresas no mesmo sistema
+
+O ERP é multiempresa: cada negócio cria a própria conta em `/cadastro` e só enxerga os próprios clientes, fornecedores, produtos, vendas e lançamentos. Quem cadastra a empresa se torna o responsável por ela e pode:
+
+- adicionar e remover pessoas da equipe, com perfil de responsável ou de equipe;
+- alterar o nome e o documento da empresa.
+
+Todas as consultas filtram pela empresa do usuário conectado. Um registro de outra empresa responde como inexistente, e os formulários recusam clientes, fornecedores e produtos alheios.
+
 ## Módulos
 
 - **Painel**: vendas do dia e do mês, valores em aberto a receber e a pagar, contas vencidas, produtos com estoque baixo e últimas vendas.
@@ -53,7 +62,7 @@ cargo run -- migrate
 cargo run -- db:seed
 ```
 
-O seeder cria o usuário `admin@example.com`, com senha `password`, além de alguns clientes, fornecedores e produtos.
+O seeder cria a empresa "Mercearia Exemplo", com o usuário `admin@example.com` e senha `password`, além de alguns clientes, fornecedores e produtos.
 
 ## Desenvolvimento
 
@@ -107,10 +116,15 @@ npm run check
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://postgres:postgres@127.0.0.1/erp` | Conexão com o PostgreSQL |
 | `BUSINESS_TIMEZONE` | `America/Sao_Paulo` | Fuso horário que define "hoje" em vendas, vencimentos e no painel |
+| `TRUSTED_PROXIES` | vazio | Endereços dos proxies reversos à frente da aplicação, separados por vírgula, como `127.0.0.1` na VPS |
+
+## Implantação
+
+O guia [Implantação em uma VPS](docs/implantacao-vps.md) cobre a instalação em um servidor Ubuntu com PostgreSQL e Caddy, as atualizações, os backups e a migração futura para o Laravel Cloud.
 
 ## Organização do código
 
-- `src/models/`: modelos e factories de clientes, fornecedores, produtos, movimentações, vendas e lançamentos financeiros.
+- `src/models/`: modelos e factories de empresas, usuários, clientes, fornecedores, produtos, movimentações, vendas e lançamentos financeiros.
 - `src/actions/`: regras de negócio compartilhadas, como o registro e o cancelamento de vendas e a movimentação de estoque.
 - `src/http/handlers/`: handlers por recurso, seguindo as ações CRUD padrão.
 - `src/routes/web.rs`: rotas da aplicação, com URLs em português.

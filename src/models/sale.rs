@@ -5,7 +5,7 @@ use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Customer, Product};
+use crate::models::{Company, Customer, Product};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -34,6 +34,7 @@ impl PaymentMethod {
 #[model]
 pub struct Sale {
     pub id: u64,
+    pub company_id: u64,
     pub customer_id: Option<u64>,
     #[default]
     pub status: SaleStatus,
@@ -47,6 +48,8 @@ pub struct Sale {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
+    #[belongs_to]
+    pub company: BelongsTo<Company>,
     #[belongs_to]
     pub customer: BelongsTo<Option<Customer>>,
     #[has_many]
@@ -80,6 +83,7 @@ pub struct SaleFactory;
 impl SaleFactory {
     fn definition(_fake: &mut Faker) -> impl IntoCreate<Sale> {
         create!(Sale {
+            company: Company::factory(),
             sold_on: laravel::time::today(),
             subtotal: Decimal::from(100),
             total: Decimal::from(100),

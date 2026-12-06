@@ -1,5 +1,5 @@
 use app::actions::stock::{self, Movement};
-use app::models::{MovementKind, Product, User};
+use app::models::{Company, MovementKind, Product, User};
 use laravel::model::create;
 use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
@@ -34,8 +34,9 @@ async fn a_product_can_be_created(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn the_sku_must_be_unique_but_ignores_the_product_itself(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = create!(Product::factory() { sku: "ABC" }).await?;
-    create!(Product::factory() { sku: "XYZ" }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = create!(Product::factory() { sku: "ABC" }).recycle(&company).await?;
+    create!(Product::factory() { sku: "XYZ" }).recycle(&company).await?;
 
     let form = |sku: &'static str| {
         [
@@ -67,9 +68,16 @@ async fn the_sku_must_be_unique_but_ignores_the_product_itself(app: Application)
 #[laravel::test]
 async fn products_with_history_cannot_be_deleted(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = Product::factory().create().await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = Product::factory().recycle(&company).create().await?;
 
-    stock::record(Movement::new(product.id, MovementKind::Entry, Decimal::from(5))).await?;
+    stock::record(Movement::new(
+        company.id,
+        product.id,
+        MovementKind::Entry,
+        Decimal::from(5),
+    ))
+    .await?;
 
     app.delete(format!("/produtos/{}", product.id))
         .acting_as(&user)
@@ -84,8 +92,13 @@ async fn products_with_history_cannot_be_deleted(app: Application) -> laravel::R
 #[laravel::test]
 async fn the_low_stock_filter_lists_only_products_below_the_minimum(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    create!(Product::factory() { name: "Acabando", stock: Decimal::from(2), min_stock: Decimal::from(5) }).await?;
-    create!(Product::factory() { name: "Sobrando", stock: Decimal::from(50), min_stock: Decimal::from(5) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    create!(Product::factory() { name: "Acabando", stock: Decimal::from(2), min_stock: Decimal::from(5) })
+        .recycle(&company)
+        .await?;
+    create!(Product::factory() { name: "Sobrando", stock: Decimal::from(50), min_stock: Decimal::from(5) })
+        .recycle(&company)
+        .await?;
 
     app.get("/produtos?low_stock=true")
         .acting_as(&user)

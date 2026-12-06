@@ -1,18 +1,22 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 
-use crate::models::User;
+use crate::models::{Company, User};
 
 pub struct HandleInertiaRequests;
 
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
         let user = request.user::<User>().await?;
+        let company = match &user {
+            Some(user) => Company::find(user.company_id).await?,
+            None => None,
+        };
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
-            auth => props! { user },
+            auth => props! { user, company },
         })
     }
 
