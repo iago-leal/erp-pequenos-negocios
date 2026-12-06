@@ -32,4 +32,8 @@ impl CompanyPolicy {
     pub fn update(user: &User) -> bool {
         user.is_owner()
     }
+
+    pub fn delete(user: &User) -> bool {
+        user.is_owner()
+    }
 }
