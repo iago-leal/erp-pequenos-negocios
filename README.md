@@ -1,1 +1,123 @@
-# erp-pequenos-negocios
+# ERP Pequenos Negócios
+
+Sistema de gestão para pequenos negócios, construído com [Laravel for Rust](https://laravel.com/rust/docs) e uma interface em Inertia, React, TypeScript e Tailwind. O banco de dados é o PostgreSQL.
+
+## Módulos
+
+- **Painel**: vendas do dia e do mês, valores em aberto a receber e a pagar, contas vencidas, produtos com estoque baixo e últimas vendas.
+- **Clientes e fornecedores**: cadastro com nome, CPF ou CNPJ, contatos, endereço e observações, com busca e paginação.
+- **Produtos e estoque**: cadastro com código, unidade, preço, custo e estoque mínimo. As movimentações registram entradas, saídas e ajustes de inventário; uma entrada pode gerar a conta a pagar da compra.
+- **Vendas**: venda com vários itens, desconto e forma de pagamento. Ao finalizar, o sistema confere o estoque, dá baixa nos produtos e lança o recebimento, já quitado quando o pagamento é em dinheiro, Pix ou débito. O cancelamento devolve o estoque e remove o recebimento, desde que ele ainda não tenha sido pago.
+- **Financeiro**: contas a receber e a pagar, com filtros por situação e período, resumo de valores em aberto e vencidos, registro e estorno de pagamentos.
+
+## Requisitos
+
+- Rust estável e Cargo
+- Node.js 22 ou superior
+- PostgreSQL 14 ou superior
+- CLI do Laravel for Rust (opcional; sem ela, use `cargo run -- <comando>`)
+
+## Instalação
+
+Copie o arquivo de ambiente e ajuste `DATABASE_URL` para o seu servidor PostgreSQL:
+
+```bash
+cp .env.example .env
+```
+
+Crie o banco de dados indicado em `DATABASE_URL`:
+
+```bash
+createdb erp
+```
+
+Instale as dependências do frontend:
+
+```bash
+npm install
+```
+
+Gere a chave da aplicação:
+
+```bash
+cargo run -- key:generate
+```
+
+Execute as migrações e popule o banco com dados de exemplo:
+
+```bash
+cargo run -- migrate
+```
+
+```bash
+cargo run -- db:seed
+```
+
+O seeder cria o usuário `admin@example.com`, com senha `password`, além de alguns clientes, fornecedores e produtos.
+
+## Desenvolvimento
+
+Suba o servidor, o worker de filas e o Vite de uma só vez:
+
+```bash
+npm run dev
+```
+
+A aplicação fica disponível em `http://127.0.0.1:8000`.
+
+## Testes e verificações
+
+Os testes recriam o banco a cada execução. Por isso, aponte-os para um banco separado: crie um arquivo `.env.testing`, que substitui o `.env` durante os testes, com outro `DATABASE_URL`.
+
+```bash
+cp .env .env.testing
+```
+
+```bash
+sed -i 's|/erp$|/erp_test|' .env.testing
+```
+
+```bash
+createdb erp_test
+```
+
+```bash
+cargo test
+```
+
+```bash
+cargo clippy --all-targets -- -D warnings
+```
+
+```bash
+cargo fmt --check
+```
+
+```bash
+npm run types:check
+```
+
+```bash
+npm run check
+```
+
+## Configuração
+
+| Variável | Padrão | Uso |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgres://postgres:postgres@127.0.0.1/erp` | Conexão com o PostgreSQL |
+| `BUSINESS_TIMEZONE` | `America/Sao_Paulo` | Fuso horário que define "hoje" em vendas, vencimentos e no painel |
+
+## Organização do código
+
+- `src/models/`: modelos e factories de clientes, fornecedores, produtos, movimentações, vendas e lançamentos financeiros.
+- `src/actions/`: regras de negócio compartilhadas, como o registro e o cancelamento de vendas e a movimentação de estoque.
+- `src/http/handlers/`: handlers por recurso, seguindo as ações CRUD padrão.
+- `src/routes/web.rs`: rotas da aplicação, com URLs em português.
+- `database/migrations/`: migrações do banco.
+- `resources/js/pages/`: páginas React do Inertia.
+- `tests/`: testes de funcionalidade de cada módulo.
+
+## Observações
+
+O Laravel for Rust ainda está em beta. Este projeto usa a versão 0.2.0 do framework, e atualizações podem exigir ajustes descritos no guia de atualização que acompanha o pacote.

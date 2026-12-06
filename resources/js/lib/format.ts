@@ -1,0 +1,57 @@
+import type { EntryKind, MovementKind, PaymentMethod, SaleStatus } from '../types';
+
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
+
+export function money(value: string | number | null | undefined): string {
+    return currency.format(Number(value ?? 0));
+}
+
+export function quantity(value: string | number | null | undefined, unit?: string): string {
+    const formatted = number.format(Number(value ?? 0));
+
+    return unit ? `${formatted} ${unit}` : formatted;
+}
+
+export function date(value: string | null | undefined): string {
+    if (!value) {
+        return '—';
+    }
+
+    const [year, month, day] = value.slice(0, 10).split('-');
+
+    return `${day}/${month}/${year}`;
+}
+
+export function dateTime(value: string): string {
+    return new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+export const paymentMethods: Record<PaymentMethod, string> = {
+    cash: 'Dinheiro',
+    pix: 'Pix',
+    debit_card: 'Cartão de débito',
+    credit_card: 'Cartão de crédito',
+    bank_slip: 'Boleto',
+    store_credit: 'Fiado',
+};
+
+export const paidOnSale: PaymentMethod[] = ['cash', 'pix', 'debit_card'];
+
+export const saleStatuses: Record<SaleStatus, string> = {
+    completed: 'Concluída',
+    cancelled: 'Cancelada',
+};
+
+export const movementKinds: Record<MovementKind, string> = {
+    entry: 'Entrada',
+    exit: 'Saída',
+    adjustment: 'Ajuste de inventário',
+    sale: 'Venda',
+    sale_cancellation: 'Cancelamento de venda',
+};
+
+export const entryKinds: Record<EntryKind, string> = {
+    receivable: 'A receber',
+    payable: 'A pagar',
+};
