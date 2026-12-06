@@ -1,0 +1,74 @@
+# Serviços do ERP na VPS. O publicar.sh copia este arquivo para /srv/erp e o sobe com o Docker Compose.
+# O Traefik que já roda na VPS encontra a aplicação pelas labels, na rede root_default.
+name: erp
+
+x-app: &app
+    image: erp-pequenos-negocios:${ERP_TAG:?defina ERP_TAG}
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+        - storage:/app/storage
+    depends_on:
+        db:
+            condition: service_healthy
+
+services:
+    app:
+        <<: *app
+        networks: [default, root_default]
+        # A aplicação espera até 20 segundos pelas requisições em andamento antes de parar.
+        stop_grace_period: 30s
+        healthcheck:
+            test:
+                - CMD
+                - bash
+                - -c
+                - exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /up HTTP/1.0\r\n\r\n' >&3 && head -1 <&3 | grep -q ' 200 '
+            interval: 10s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+        labels:
+            traefik.enable: 'true'
+            traefik.docker.network: root_default
+            traefik.http.routers.erp-pequenos-negocios.rule: Host(`erp.anagodados.com`)
+            traefik.http.routers.erp-pequenos-negocios.entrypoints: websecure
+            traefik.http.routers.erp-pequenos-negocios.tls: 'true'
+            traefik.http.routers.erp-pequenos-negocios.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?defina TRAEFIK_CERTRESOLVER no .env}
+            traefik.http.services.erp-pequenos-negocios.loadbalancer.server.port: '8000'
+
+    queue:
+        <<: *app
+        command: [erp, queue:work]
+        # A fila termina os trabalhos em andamento antes de parar.
+        stop_grace_period: 150s
+
+    # Comandos avulsos, como as migrações e o registro de pagamentos: docker compose run --rm cli erp <comando>.
+    cli:
+        <<: *app
+        restart: 'no'
+        command: [erp, migrate, --force]
+        profiles: [cli]
+
+    db:
+        image: postgres:18-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: erp
+            POSTGRES_DB: erp
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+        volumes:
+            - db:/var/lib/postgresql
+        healthcheck:
+            test: [CMD-SHELL, pg_isready -U erp -d erp]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+volumes:
+    db:
+    storage:
+
+networks:
+    root_default:
+        external: true

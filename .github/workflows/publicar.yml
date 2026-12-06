@@ -1,0 +1,81 @@
+name: Publicação
+
+# Publica na VPS cada push na main que passou no CI, ou sob demanda. O job usa o ambiente production,
+# que guarda os segredos VPS_*, só aceita a main e espera a aprovação do dono a cada publicação.
+on:
+    workflow_run:
+        workflows: [CI]
+        types: [completed]
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: publicacao
+    cancel-in-progress: false
+
+jobs:
+    publicar:
+        name: Publicar na VPS
+        # O CI também roda em pull requests, inclusive de forks; só o push na própria main publica.
+        if: >-
+            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+            (github.event.workflow_run.conclusion == 'success' &&
+             github.event.workflow_run.event == 'push' &&
+             github.event.workflow_run.head_branch == 'main' &&
+             github.event.workflow_run.head_repository.full_name == github.repository)
+        runs-on: ubuntu-latest
+        timeout-minutes: 45
+        environment:
+            name: production
+            url: https://erp.anagodados.com
+        env:
+            VERSAO: ${{ github.event.workflow_run.head_sha || github.sha }}
+            # Impressão digital da chave ED25519 da VPS, conferida antes de qualquer conexão.
+            VPS_FINGERPRINT: SHA256:rFfdF/juPSdyPot1No9BYvrKG1B0WDHsT/x0Vct6aNY
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.VERSAO }}
+                  persist-credentials: false
+
+            - name: Compilar a imagem
+              run: docker build --tag "erp-pequenos-negocios:$VERSAO" .
+
+            - name: Montar a versão
+              run: |
+                  mkdir versao
+                  docker save "erp-pequenos-negocios:$VERSAO" | gzip > versao/imagem.tar.gz
+                  cp deploy/compose.yml deploy/publicar.sh deploy/receber.sh versao/
+
+            - name: Conferir a chave da VPS
+              env:
+                  VPS_HOST: ${{ secrets.VPS_HOST }}
+              run: |
+                  install -d -m 700 ~/.ssh
+                  ssh-keyscan -t ed25519 "$VPS_HOST" > known_hosts 2>/dev/null
+                  encontrada=$(ssh-keygen -lf known_hosts | awk '{print $2}')
+                  if [ "$encontrada" != "$VPS_FINGERPRINT" ]; then
+                      echo "::error::A chave da VPS ($encontrada) não confere com a esperada ($VPS_FINGERPRINT)."
+                      exit 1
+                  fi
+                  mv known_hosts ~/.ssh/known_hosts
+
+            - name: Publicar
+              env:
+                  VPS_HOST: ${{ secrets.VPS_HOST }}
+                  VPS_USER: ${{ secrets.VPS_USER }}
+                  VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+              run: |
+                  install -m 600 /dev/null ~/.ssh/erp_deploy
+                  printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/erp_deploy
+                  # O comando termina com o commit: é o que o erp-receber lê quando a chave estiver restrita a ele.
+                  tar -cf - -C versao . | ssh -i ~/.ssh/erp_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+                      "$VPS_USER@$VPS_HOST" \
+                      "set -e; d=/srv/erp/versoes/$VERSAO; mkdir -p \$d; tar -xf - -C \$d; bash \$d/publicar.sh $VERSAO"
+
+            - name: Apagar a chave
+              if: always()
+              run: rm -f ~/.ssh/erp_deploy
