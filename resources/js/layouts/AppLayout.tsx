@@ -72,13 +72,22 @@ export default function AppLayout({ title, children }: { title: string; children
                     <div className={`${open ? 'block' : 'hidden'} border-t border-emerald-800 px-5 py-4 lg:block`}>
                         <p className="truncate text-sm font-medium text-white">{user.name}</p>
                         <p className="truncate text-xs text-emerald-200">{user.email}</p>
-                        <button
-                            type="button"
-                            onClick={() => router.post('/logout')}
-                            className="mt-3 text-xs font-medium text-emerald-100 hover:text-white"
-                        >
-                            Sair
-                        </button>
+                        <div className="mt-3 flex gap-4">
+                            <Link
+                                href="/perfil/senha"
+                                onClick={() => setOpen(false)}
+                                className="text-xs font-medium text-emerald-100 hover:text-white"
+                            >
+                                Alterar senha
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => router.post('/logout')}
+                                className="text-xs font-medium text-emerald-100 hover:text-white"
+                            >
+                                Sair
+                            </button>
+                        </div>
                     </div>
                 )}
             </aside>
