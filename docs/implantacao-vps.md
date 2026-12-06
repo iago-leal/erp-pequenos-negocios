@@ -131,7 +131,7 @@ O script baixa o código, compila, aplica as migrações e reinicia a aplicaçã
 
 Se a sua VPS foi instalada antes da recuperação de senha por e-mail, faça uma vez, como administrador, os passos que faltam: acrescente ao `.env` as variáveis de e-mail do `.env.production.example`, refaça a permissão de reinício do passo 2 e instale o serviço da fila do passo 6. Só então rode o script de atualização.
 
-A cobrança das empresas usa as variáveis `BILLING_PRICE`, `BILLING_TRIAL_DAYS` e `BILLING_GRACE_DAYS`, que têm valor padrão e podem ser acrescentadas ao `.env` a partir do `.env.production.example` quando o preço for definido. A migração dessa entrega dá às empresas já cadastradas 14 dias de teste, contados do dia da atualização.
+A cobrança das empresas usa as variáveis `BILLING_PRICE`, `BILLING_ANNUAL_PRICE`, `BILLING_TRIAL_DAYS` e `BILLING_GRACE_DAYS`. Elas têm valor padrão, de R$ 59,90 por mês e R$ 599,00 por ano, e só precisam ir para o `.env` se algum valor mudar. A migração dessa entrega dá às empresas já cadastradas 14 dias de teste, contados do dia da atualização.
 
 ## Pagamentos recebidos por fora
 
@@ -140,6 +140,8 @@ Enquanto o pagamento on-line não existe, registre cada pagamento recebido com o
 ```bash
 cd /srv/erp && ./target/release/erp-pequenos-negocios subscription:pay 12 --months=1
 ```
+
+Para quem pagou o plano anual, troque `--months=1` por `--annual`, que estende o acesso por 12 meses.
 
 O número da empresa aparece na consulta `SELECT id, name, trial_ends_on, paid_until FROM companies ORDER BY name;`, feita no banco com o `psql`.
 

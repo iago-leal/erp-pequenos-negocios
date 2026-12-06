@@ -12,6 +12,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> Page {
         "Billing/Show",
         props! {
             price => billing.price,
+            annual_price => billing.annual_price,
             trial_days => billing.trial_days,
             grace_days => billing.grace_days,
             can_manage,

@@ -19,12 +19,18 @@ Todas as consultas filtram pela empresa do usuário conectado. Um registro de ou
 
 ## Assinatura
 
-Cada empresa paga um plano único, com preço mensal definido em `BILLING_PRICE`. A empresa nova começa com um teste gratuito de `BILLING_TRIAL_DAYS` dias, e a página Assinatura mostra a situação, a data de vencimento e o plano. Quando o acesso vence, a empresa tem `BILLING_GRACE_DAYS` dias de tolerância, nos quais tudo funciona e um aviso pede a regularização. Passada a tolerância, o sistema fica somente para consulta: as páginas abrem normalmente, mas nenhum registro novo é aceito até o pagamento. Sair, trocar a senha, excluir a empresa e acessar a página Assinatura continuam liberados.
+Cada empresa assina um plano único, pago por mês, a R$ 59,90, ou por ano, a R$ 599,00 num único pagamento, valores definidos em `BILLING_PRICE` e `BILLING_ANNUAL_PRICE`. A empresa nova começa com um teste gratuito de `BILLING_TRIAL_DAYS` dias, e a página Assinatura mostra a situação, a data de vencimento e o plano. Quando o acesso vence, a empresa tem `BILLING_GRACE_DAYS` dias de tolerância, nos quais tudo funciona e um aviso pede a regularização. Passada a tolerância, o sistema fica somente para consulta: as páginas abrem normalmente, mas nenhum registro novo é aceito até o pagamento. Sair, trocar a senha, excluir a empresa e acessar a página Assinatura continuam liberados.
 
 O pagamento on-line ainda não existe. Enquanto isso, o pagamento recebido por fora é registrado no servidor com o comando abaixo, que estende o acesso pelo número de meses informado, a partir do vencimento atual ou de hoje, se o acesso já venceu:
 
 ```bash
 ./target/release/erp-pequenos-negocios subscription:pay <id-da-empresa> --months=1
+```
+
+Para um pagamento do plano anual, que cobre 12 meses, use `--annual` no lugar de `--months`:
+
+```bash
+./target/release/erp-pequenos-negocios subscription:pay <id-da-empresa> --annual
 ```
 
 ## Módulos
@@ -137,7 +143,8 @@ npm run check
 | `MAIL_MAILER` | `log` | Envio de e-mails. Use `resend` em produção; com `log`, os e-mails só aparecem no log da aplicação |
 | `RESEND_API_KEY` | vazio | Chave da API do Resend |
 | `MAIL_FROM_ADDRESS` | `hello@example.com` | Remetente dos e-mails, de um domínio verificado no Resend |
-| `BILLING_PRICE` | `49.90` | Preço mensal do plano, em reais, com ponto decimal |
+| `BILLING_PRICE` | `59.90` | Preço do plano mensal, em reais, com ponto decimal |
+| `BILLING_ANNUAL_PRICE` | `599.00` | Preço do plano anual, pago de uma vez, em reais, com ponto decimal |
 | `BILLING_TRIAL_DAYS` | `14` | Dias de teste gratuito de uma empresa nova |
 | `BILLING_GRACE_DAYS` | `7` | Dias de tolerância depois do vencimento, antes do modo somente consulta |
 | `TRUSTED_PROXIES` | vazio | Endereços dos proxies reversos à frente da aplicação, separados por vírgula, como `127.0.0.1` na VPS |
