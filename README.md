@@ -9,6 +9,8 @@ O ERP é multiempresa: cada negócio cria a própria conta em `/cadastro` e só 
 - adicionar e remover pessoas da equipe, com perfil de responsável ou de equipe;
 - alterar o nome e o documento da empresa.
 
+Cada pessoa troca a própria senha em `/perfil/senha`, pelo link "Alterar senha" no menu. A troca exige a senha atual e encerra as outras sessões abertas com a conta. Por isso, quem recebe uma senha provisória da equipe deve trocá-la no primeiro acesso.
+
 Todas as consultas filtram pela empresa do usuário conectado. Um registro de outra empresa responde como inexistente, e os formulários recusam clientes, fornecedores e produtos alheios.
 
 ## Módulos
