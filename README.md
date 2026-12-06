@@ -7,9 +7,10 @@ Sistema de gestão para pequenos negócios, construído com [Laravel for Rust](h
 O ERP é multiempresa: cada negócio cria a própria conta em `/cadastro` e só enxerga os próprios clientes, fornecedores, produtos, vendas e lançamentos. Quem cadastra a empresa se torna o responsável por ela e pode:
 
 - adicionar e remover pessoas da equipe, com perfil de responsável ou de equipe;
+- redefinir a senha de quem a esqueceu, em Equipe, pelo link "Redefinir senha", o que encerra as sessões abertas com a conta dessa pessoa;
 - alterar o nome e o documento da empresa.
 
-Cada pessoa troca a própria senha em `/perfil/senha`, pelo link "Alterar senha" no menu. A troca exige a senha atual e encerra as outras sessões abertas com a conta. Por isso, quem recebe uma senha provisória da equipe deve trocá-la no primeiro acesso.
+Cada pessoa troca a própria senha em `/perfil/senha`, pelo link "Alterar senha" no menu. A troca exige a senha atual e encerra as outras sessões abertas com a conta. Por isso, quem recebe uma senha provisória do responsável, ao entrar na equipe ou depois de uma redefinição, deve trocá-la no primeiro acesso.
 
 Todas as consultas filtram pela empresa do usuário conectado. Um registro de outra empresa responde como inexistente, e os formulários recusam clientes, fornecedores e produtos alheios.
 

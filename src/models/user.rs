@@ -93,4 +93,16 @@ impl UserPolicy {
 
         user.reach(member.company_id)
     }
+
+    pub fn reset_password(user: &User, member: &User) -> Access {
+        if !user.is_owner() {
+            return Access::deny("Só o responsável pela empresa pode redefinir senhas.");
+        }
+
+        if user.id == member.id {
+            return Access::deny("Para trocar a sua senha, use \"Alterar senha\" no menu.");
+        }
+
+        user.reach(member.company_id)
+    }
 }
