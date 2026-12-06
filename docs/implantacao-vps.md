@@ -8,7 +8,7 @@ Cada push na `main` que passa no CI dispara o fluxo [Publicação](../.github/wo
 
 1. compila a imagem Docker a partir do [Dockerfile](../Dockerfile), já que a VPS não tem o Rust instalado;
 2. confere a impressão digital da chave da VPS antes de se conectar;
-3. envia a imagem, o [compose.yml](../deploy/compose.yml) e o [publicar.sh](../deploy/publicar.sh) para `/srv/erp/versoes/<commit>` e roda o script.
+3. envia a imagem, o [compose.yml](../deploy/compose.yml) e o [publicar.sh](../deploy/publicar.sh) pela única conexão SSH que a chave permite, com o comando `publicar <commit>`; na VPS, o receptor descrito em «Chave de publicação e receptor» os extrai em `/srv/erp/versoes/<commit>` e roda o script.
 
 O `publicar.sh` carrega a imagem, aplica as migrações e troca os contêineres da aplicação e da fila, esperando que a aplicação responda em `/up`. Ele guarda as três imagens e as cinco versões mais recentes, para permitir voltar atrás.
 
@@ -74,15 +74,34 @@ O banco fica no volume `erp_db`. Um backup diário pode ser agendado no cron do 
 
 Copie os backups para fora da VPS com regularidade, já que um backup guardado na mesma máquina se perde junto com ela.
 
-## Restringir a chave de publicação
+## Chave de publicação e receptor
 
-A chave usada pelo GitHub Actions pode ficar limitada ao recebimento de versões. Cada versão enviada traz o [receber.sh](../deploy/receber.sh). Depois da primeira publicação, instale-o na VPS, trocando `<commit>` pelo de uma versão em `/srv/erp/versoes`:
+A chave `github-actions-erp`, no `/root/.ssh/authorized_keys` da VPS, está presa ao receptor com `command="/usr/local/sbin/erp-receber",restrict`. Por isso ela não abre terminal, não aloca pseudoterminal, não encaminha portas e não aceita scp, rsync nem comandos avulsos. O receptor é o [receber.sh](../deploy/receber.sh): ele só aceita o comando exato `publicar <commit>`, com os 40 caracteres do commit em minúsculas, que é o que o fluxo Publicação envia, e recusa qualquer outro com «Comando recusado.». Ele extrai a versão recebida pela entrada padrão em `/srv/erp/versoes/<commit>`, passa todos os arquivos para o root, tira a permissão de escrita do grupo e dos outros e roda o `publicar.sh` dela.
+
+O teste [deploy/testes/receber.sh](../deploy/testes/receber.sh) cobre esses casos e roda no CI. Para rodá-lo à mão, use uma máquina descartável, porque ele grava em `/srv/erp/versoes`:
 
 ```bash
-install -m 755 /srv/erp/versoes/<commit>/receber.sh /usr/local/sbin/erp-receber
+sudo bash deploy/testes/receber.sh
 ```
 
-Em seguida, no `/root/.ssh/authorized_keys`, ponha `command="/usr/local/sbin/erp-receber",restrict` no início da linha da chave `github-actions-erp`. Com isso, a chave só consegue entregar uma versão nova, identificada pelo commit, e não abre mais um terminal na VPS. Ela continua podendo rodar o `publicar.sh` que vem na versão, como root, e por isso a aprovação de cada publicação no ambiente `production` segue indispensável.
+### Atualização do receptor
+
+O receptor instalado em `/usr/local/sbin/erp-receber` se atualiza sozinho. Cada versão traz o `receber.sh`, e o `publicar.sh` o instala no lugar do atual quando ele muda, com o root como dono. Por isso, o uso normal não exige entrar na VPS: basta aprovar cada publicação no GitHub.
+
+O receptor novo vale a partir da publicação seguinte, porque a versão que o traz já foi recebida pelo anterior. Para não depender do receptor anterior, o `publicar.sh` também passa a pasta da versão para o root antes de qualquer outro passo.
+
+### O que protege a publicação
+
+Quem tiver a chave privada consegue executar comandos como root na VPS: basta enviar uma versão com qualquer `publicar.sh`. O receptor limita a forma da entrega, mas não o conteúdo. A proteção real é o ambiente `production` do GitHub, o único lugar onde a chave existe. Mantenha nele, em Settings, Environments, `production`:
+
+- **Required reviewers:** só o dono, para que nenhuma publicação comece sem aprovação.
+- **Deployment branches and tags:** só a `main`.
+- **Allow administrators to bypass configured protection rules:** desmarcado.
+- **Secrets:** `VPS_HOST`, `VPS_USER` e `VPS_SSH_KEY` só no ambiente, nunca nos segredos do repositório.
+
+Na `main`, uma regra de proteção que exija pull request e o CI verde, e que proíba push forçado, completa a proteção, porque tudo o que chega à `main` pode ser publicado. A conta do GitHub do dono deve ter a verificação em duas etapas ativa.
+
+Se a chave vazar, apague a linha dela do `authorized_keys`, gere outra e troque o segredo `VPS_SSH_KEY` no ambiente `production`.
 
 ## Migração futura para o Laravel Cloud
 

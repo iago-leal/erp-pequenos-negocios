@@ -77,3 +77,15 @@ jobs:
 
             - name: Build assets
               run: npm run build
+
+    deploy:
+        name: Scripts de publicação
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: ShellCheck
+              run: shellcheck deploy/*.sh deploy/testes/*.sh
+
+            - name: Testar o receber.sh
+              run: sudo bash deploy/testes/receber.sh

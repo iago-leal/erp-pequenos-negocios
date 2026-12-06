@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Coloca no ar uma versão nova do ERP na VPS. O GitHub Actions envia a pasta desta versão, com a
 # imagem Docker, o compose.yml e este script, e o executa como root: publicar.sh <commit>.
-# Só mexe em /srv/erp e nos contêineres do projeto "erp"; o Traefik e os outros serviços não mudam.
+# Só mexe em /srv/erp, no receptor /usr/local/sbin/erp-receber e nos contêineres do projeto "erp";
+# o Traefik e os outros serviços não mudam.
 set -euo pipefail
 
 versao=${1:?informe o commit publicado}
@@ -11,6 +12,18 @@ dominio=erp.anagodados.com
 
 cd "$base"
 
+# O receptor atual já entrega a versão com o root como dono; isto garante o mesmo se um receptor
+# antigo a tiver extraído com o dono do runner do GitHub.
+chown -R root:root "$release"
+chmod -R go-w "$release"
+
+# O receptor da chave de publicação se atualiza a cada versão, para nunca exigir acesso manual à VPS.
+if ! cmp -s "$release/receber.sh" /usr/local/sbin/erp-receber; then
+    install -o root -g root -m 755 "$release/receber.sh" /usr/local/sbin/erp-receber.novo
+    mv -f /usr/local/sbin/erp-receber.novo /usr/local/sbin/erp-receber
+    echo "Receptor da chave de publicação atualizado."
+fi
+
 gunzip -c "$release/imagem.tar.gz" | docker load
 install -m 644 "$release/compose.yml" "$base/compose.yml"
 
@@ -19,6 +32,7 @@ if [ ! -f "$base/.env" ]; then
 
     rede=$(docker network inspect root_default --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' | awk '{print $1}')
     # O resolvedor de certificados do Traefik é o mesmo que os outros sites da VPS já usam.
+    # shellcheck disable=SC2016 # as chaves são de um modelo do docker inspect
     resolvedor=$(docker ps -q | xargs -r docker inspect --format '{{range $k, $v := .Config.Labels}}{{$k}}={{$v}}{{"\n"}}{{end}}' \
         | grep -E '^traefik\.http\.routers\.[^.]+\.tls\.certresolver=' | cut -d= -f2 | sort | uniq -c | sort -rn | awk 'NR==1 {print $2}')
 
@@ -73,6 +87,7 @@ docker compose up -d --wait --remove-orphans app queue
 # Mantém as três imagens e as cinco versões mais recentes, para poder voltar atrás.
 docker images erp-pequenos-negocios --format '{{.CreatedAt}}\t{{.Repository}}:{{.Tag}}' | sort -r | cut -f2 \
     | grep -vxF "erp-pequenos-negocios:$versao" | tail -n +3 | xargs -r docker rmi 2>/dev/null || true
-ls -1dt "$base"/versoes/*/ 2>/dev/null | tail -n +6 | xargs -r rm -rf
+[ -d "$base/versoes" ] && find "$base/versoes" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -rn | tail -n +6 | cut -d' ' -f2- \
+    | xargs -r rm -rf
 
 echo "Versão $versao publicada em https://$dominio"
