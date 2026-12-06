@@ -58,13 +58,18 @@ export default function TeamIndex({ members }: { members: User[] }) {
                                 </td>
                                 <td className={`${table.td} text-right`}>
                                     {canManage && member.id !== current?.id && (
-                                        <button
-                                            type="button"
-                                            onClick={() => remove(member)}
-                                            className={button.linkDanger}
-                                        >
-                                            Remover
-                                        </button>
+                                        <div className="flex justify-end gap-4">
+                                            <Link href={`/equipe/${member.id}/senha`} className={button.link}>
+                                                Redefinir senha
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                onClick={() => remove(member)}
+                                                className={button.linkDanger}
+                                            >
+                                                Remover
+                                            </button>
+                                        </div>
                                     )}
                                 </td>
                             </tr>

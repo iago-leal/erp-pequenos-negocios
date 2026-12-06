@@ -3,6 +3,7 @@ pub mod customers;
 pub mod dashboard;
 pub mod entry_payments;
 pub mod financial_entries;
+pub mod member_passwords;
 pub mod passwords;
 pub mod products;
 pub mod registrations;
