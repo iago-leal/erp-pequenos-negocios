@@ -12,5 +12,6 @@ pub mod sale_cancellations;
 pub mod sales;
 pub mod sessions;
 pub mod stock_movements;
+pub mod subscriptions;
 pub mod suppliers;
 pub mod team_members;

@@ -7,7 +7,7 @@ mod stock_movement;
 mod supplier;
 mod user;
 
-pub use company::{Company, CompanyFactory, CompanyPolicy};
+pub use company::{Company, CompanyFactory, CompanyPolicy, Subscription, SubscriptionStatus};
 pub use customer::{Customer, CustomerFactory};
 pub use financial_entry::{EntryKind, FinancialEntry, FinancialEntryFactory};
 pub use product::{Product, ProductFactory};

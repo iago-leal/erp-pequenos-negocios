@@ -2,6 +2,7 @@ use laravel::db::seeder;
 use laravel::model::create;
 use laravel::numeric::Decimal;
 
+use crate::actions::subscriptions;
 use crate::models::{Company, Customer, Product, Supplier, User};
 
 #[seeder(default, without_events)]
@@ -9,6 +10,7 @@ pub async fn database() -> laravel::Result<()> {
     let company = create!(Company {
         name: "Mercearia Exemplo",
         document: "12.345.678/0001-90",
+        trial_ends_on: subscriptions::trial_end()?,
     })
     .await?;
 

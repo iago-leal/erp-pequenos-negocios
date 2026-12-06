@@ -6,7 +6,9 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 
 - você | agora | Publicar o sistema na VPS | Seguir o guia de implantação do repositório, do passo 1 ao 7.
 - você | antes de abrir para clientes | Ativar o envio de e-mails | Sem isso, quem esquece a senha não recebe o link de recuperação.
-- você | antes de abrir para clientes | Decidir quem pode cadastrar empresas | Hoje qualquer pessoa cria uma empresa, sem convite nem cobrança.
+- você | antes de abrir para clientes | Definir o preço do plano | O sistema mostra R$ 49,90 por mês e 14 dias de teste até que outro valor seja configurado.
+- você | para o pagamento on-line | Abrir a conta no Appmax e liberar o acesso | Sem a conta e a chave de testes, o pagamento on-line não pode ser construído.
+- depois | quando o Appmax estiver liberado | Pagamento on-line pelo Appmax | Até lá, cada pagamento é registrado à mão por um comando no servidor.
 - depois | quando a VPS não der conta | Mudar para o Laravel Cloud | O guia de implantação já descreve a mudança.
 
 ## Depende de você
@@ -24,23 +26,32 @@ Criar uma conta no Resend, verificar nele o domínio do sistema e gerar uma chav
 
 Sem esse passo, o pedido de recuperação de senha parece funcionar, mas o e-mail nunca chega.
 
-### Decidir quem pode cadastrar empresas
+### Definir o preço do plano
+selo: antes de abrir
+Decidir o preço mensal, os dias de teste gratuito e os dias de tolerância depois do vencimento. Os valores entram no arquivo de configuração da VPS, sem mudar o código, e hoje valem R$ 49,90, 14 dias e 7 dias.
+
+### Abrir a conta no Appmax e liberar o acesso
 selo: decisão
-Decidir se o cadastro continua aberto a qualquer pessoa ou se passa a exigir convite, aprovação ou pagamento. A resposta define a próxima entrega: cobrança, convite ou nada.
+Confirmar que o pagamento on-line será pelo Appmax e abrir a conta de vendedor. Depois, liberar nesta sessão o acesso à documentação e à API do Appmax e informar a chave do ambiente de testes, pelo formulário seguro que o sistema oferece, nunca pela conversa.
 
 ## Em andamento
 
 ## Falta entregar
 
-### Cobrança das empresas
-selo: depende da decisão
-Planos e pagamento para as empresas cadastradas, caso a decisão sobre o cadastro aponte para cobrança.
+### Pagamento on-line pelo Appmax
+selo: depende de você
+O responsável paga a assinatura pela página Assinatura, por Pix, boleto ou cartão, e a confirmação do Appmax estende o acesso sozinha, pelo mesmo caminho que o comando manual usa hoje.
 
 ### Mudança para o Laravel Cloud
 selo: futuro
 Levar o banco, a configuração e a chave da aplicação para o Laravel Cloud e desligar a VPS. O roteiro já está no fim do guia de implantação.
 
 ## Entregue
+
+### Assinatura com teste gratuito e modo somente consulta
+selo: 06/12/2026
+id: PR #8
+Toda empresa nova começa com 14 dias de teste, e a página Assinatura mostra o plano, a situação e o vencimento. Vencido o acesso, há 7 dias de tolerância com aviso; depois, o sistema fica somente para consulta até o pagamento, sem perder dados. Por ora, o pagamento recebido por fora é registrado com um comando no servidor.
 
 ### Exclusão da empresa
 selo: 06/12/2026

@@ -4,8 +4,10 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     companies, customers, dashboard, entry_payments, financial_entries, member_passwords, password_resets, passwords,
-    products, registrations, sale_cancellations, sales, sessions, stock_movements, suppliers, team_members,
+    products, registrations, sale_cancellations, sales, sessions, stock_movements, subscriptions, suppliers,
+    team_members,
 };
+use crate::http::middleware::read_only_when_blocked;
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -19,7 +21,7 @@ pub fn routes(route: &mut Router) {
         route.post("/redefinir-senha", password_resets::update);
     });
 
-    route.middleware(Authenticate).group(|route| {
+    route.middleware((Authenticate, read_only_when_blocked)).group(|route| {
         route.get("/", dashboard::show);
         route.post("/logout", sessions::destroy);
 
@@ -29,6 +31,8 @@ pub fn routes(route: &mut Router) {
         route.get("/empresa", companies::edit);
         route.put("/empresa", companies::update);
         route.delete("/empresa", companies::destroy);
+
+        route.get("/assinatura", subscriptions::show);
 
         route.get("/equipe", team_members::index);
         route.get("/equipe/nova-pessoa", team_members::create);

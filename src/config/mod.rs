@@ -1,3 +1,4 @@
+pub mod billing;
 pub mod business;
 mod cors;
 mod database;

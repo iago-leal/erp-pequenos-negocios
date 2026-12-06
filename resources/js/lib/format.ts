@@ -1,4 +1,4 @@
-import type { EntryKind, MovementKind, PaymentMethod, Role, SaleStatus } from '../types';
+import type { EntryKind, MovementKind, PaymentMethod, Role, SaleStatus, SubscriptionStatus } from '../types';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
@@ -59,4 +59,11 @@ export const entryKinds: Record<EntryKind, string> = {
 export const roles: Record<Role, string> = {
     owner: 'Responsável',
     member: 'Equipe',
+};
+
+export const subscriptionStatuses: Record<SubscriptionStatus, string> = {
+    trial: 'Em teste',
+    active: 'Ativa',
+    past_due: 'Pagamento pendente',
+    blocked: 'Bloqueada',
 };
