@@ -10,6 +10,7 @@ use crate::actions::stock::{self, Movement};
 use crate::models::{EntryKind, FinancialEntry, MovementKind, PaymentMethod, Product, Sale, SaleStatus};
 
 pub struct NewSale {
+    pub company_id: u64,
     pub customer_id: Option<u64>,
     pub payment_method: PaymentMethod,
     pub discount: Decimal,
@@ -32,7 +33,7 @@ impl NewSaleItem {
 
 pub async fn register(sale: NewSale, today: Date) -> laravel::Result<Sale> {
     db::transaction(async |_| {
-        ensure_stock_is_available(&sale.items).await?;
+        ensure_stock_is_available(sale.company_id, &sale.items).await?;
 
         let subtotal: Decimal = sale.items.iter().map(NewSaleItem::total).sum();
 
@@ -43,6 +44,7 @@ pub async fn register(sale: NewSale, today: Date) -> laravel::Result<Sale> {
         let total = &subtotal - &sale.discount;
 
         let created = create!(Sale {
+            company_id: sale.company_id,
             customer_id: sale.customer_id,
             sold_on: today,
             subtotal,
@@ -64,12 +66,13 @@ pub async fn register(sale: NewSale, today: Date) -> laravel::Result<Sale> {
 
             stock::record(Movement {
                 sale_id: Some(created.id),
-                ..Movement::new(item.product_id, MovementKind::Sale, -&item.quantity)
+                ..Movement::new(sale.company_id, item.product_id, MovementKind::Sale, -&item.quantity)
             })
             .await?;
         }
 
         create!(FinancialEntry {
+            company_id: sale.company_id,
             kind: EntryKind::Receivable,
             description: format!("Venda #{}", created.id),
             amount: total,
@@ -103,7 +106,12 @@ pub async fn cancel(mut sale: Sale) -> laravel::Result<Sale> {
         for item in sale.items().get().await? {
             stock::record(Movement {
                 sale_id: Some(sale.id),
-                ..Movement::new(item.product_id, MovementKind::SaleCancellation, item.quantity)
+                ..Movement::new(
+                    sale.company_id,
+                    item.product_id,
+                    MovementKind::SaleCancellation,
+                    item.quantity,
+                )
             })
             .await?;
         }
@@ -123,8 +131,12 @@ pub async fn cancel(mut sale: Sale) -> laravel::Result<Sale> {
     .await
 }
 
-async fn ensure_stock_is_available(items: &[NewSaleItem]) -> laravel::Result<()> {
-    let products: HashMap<u64, Product> = Product::find_many(items.iter().map(|item| item.product_id))
+async fn ensure_stock_is_available(company_id: u64, items: &[NewSaleItem]) -> laravel::Result<()> {
+    let ids: Vec<u64> = items.iter().map(|item| item.product_id).collect();
+
+    let products: HashMap<u64, Product> = Product::query()
+        .filter(Product::company_id.eq(company_id) & Product::id.is_in(ids))
+        .get()
         .await?
         .into_iter()
         .map(|product| (product.id, product))

@@ -4,6 +4,7 @@ use laravel::numeric::Decimal;
 use crate::models::{MovementKind, Product, StockMovement};
 
 pub struct Movement<'a> {
+    pub company_id: u64,
     pub product_id: u64,
     pub kind: MovementKind,
     pub quantity: Decimal,
@@ -14,8 +15,9 @@ pub struct Movement<'a> {
 }
 
 impl Movement<'_> {
-    pub fn new(product_id: u64, kind: MovementKind, quantity: Decimal) -> Self {
+    pub fn new(company_id: u64, product_id: u64, kind: MovementKind, quantity: Decimal) -> Self {
         Self {
+            company_id,
             product_id,
             kind,
             quantity,
@@ -31,6 +33,7 @@ pub async fn record(movement: Movement<'_>) -> laravel::Result<StockMovement> {
     let quantity = movement.quantity.clone();
 
     let stock_movement = create!(StockMovement {
+        company_id: movement.company_id,
         product_id: movement.product_id,
         kind: movement.kind,
         quantity: movement.quantity,
@@ -41,7 +44,9 @@ pub async fn record(movement: Movement<'_>) -> laravel::Result<StockMovement> {
     })
     .await?;
 
-    update!(Product::query().filter(Product::id.eq(stock_movement.product_id)) {
+    update!(Product::query().filter(
+        Product::id.eq(stock_movement.product_id) & Product::company_id.eq(stock_movement.company_id)
+    ) {
         stock += quantity,
     })
     .await?;

@@ -1,7 +1,17 @@
+export type Role = 'owner' | 'member';
+
 export interface User {
     id: number;
+    company_id: number;
     name: string;
     email: string;
+    role: Role;
+}
+
+export interface Company {
+    id: number;
+    name: string;
+    document: string | null;
 }
 
 export interface Contact {
@@ -109,7 +119,7 @@ declare module '@inertiajs/core' {
         };
         sharedPageProps: {
             name: string;
-            auth: { user: User | null };
+            auth: { user: User | null; company: Company | null };
         };
     }
 }

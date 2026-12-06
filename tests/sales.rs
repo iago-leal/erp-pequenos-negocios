@@ -1,4 +1,6 @@
-use app::models::{Customer, EntryKind, FinancialEntry, MovementKind, Product, Sale, SaleStatus, StockMovement, User};
+use app::models::{
+    Company, Customer, EntryKind, FinancialEntry, MovementKind, Product, Sale, SaleStatus, StockMovement, User,
+};
 use laravel::model::create;
 use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
@@ -16,7 +18,10 @@ fn sale_form(product: &Product, quantity: &str, payment_method: &str) -> Vec<(St
 #[laravel::test]
 async fn a_sale_takes_stock_and_records_a_receivable(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(10) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = create!(Product::factory() { stock: Decimal::from(10) })
+        .recycle(&company)
+        .await?;
 
     app.post("/vendas")
         .acting_as(&user)
@@ -50,7 +55,10 @@ async fn a_sale_takes_stock_and_records_a_receivable(app: Application) -> larave
 #[laravel::test]
 async fn a_sale_cannot_exceed_the_stock(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(2) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = create!(Product::factory() { stock: Decimal::from(2) })
+        .recycle(&company)
+        .await?;
 
     app.post("/vendas")
         .acting_as(&user)
@@ -80,8 +88,11 @@ async fn a_sale_needs_items(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn store_credit_sales_need_a_customer_and_stay_open(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let customer = Customer::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(10) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let customer = Customer::factory().recycle(&company).create().await?;
+    let product = create!(Product::factory() { stock: Decimal::from(10) })
+        .recycle(&company)
+        .await?;
 
     app.post("/vendas")
         .acting_as(&user)
@@ -107,8 +118,11 @@ async fn store_credit_sales_need_a_customer_and_stay_open(app: Application) -> l
 #[laravel::test]
 async fn cancelling_a_sale_returns_the_stock_and_removes_the_receivable(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let customer = Customer::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(10) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let customer = Customer::factory().recycle(&company).create().await?;
+    let product = create!(Product::factory() { stock: Decimal::from(10) })
+        .recycle(&company)
+        .await?;
 
     let mut form = sale_form(&product, "4", "store_credit");
     form.push(("customer_id".into(), customer.id.to_string()));
@@ -142,7 +156,10 @@ async fn cancelling_a_sale_returns_the_stock_and_removes_the_receivable(app: App
 #[laravel::test]
 async fn a_received_sale_cannot_be_cancelled(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = create!(Product::factory() { stock: Decimal::from(10) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = create!(Product::factory() { stock: Decimal::from(10) })
+        .recycle(&company)
+        .await?;
 
     app.post("/vendas")
         .acting_as(&user)
@@ -165,7 +182,10 @@ async fn a_received_sale_cannot_be_cancelled(app: Application) -> laravel::Resul
 #[laravel::test]
 async fn a_sale_page_shows_its_items(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let product = create!(Product::factory() { name: "Café", stock: Decimal::from(10) }).await?;
+    let company = Company::find_or_fail(user.company_id).await?;
+    let product = create!(Product::factory() { name: "Café", stock: Decimal::from(10) })
+        .recycle(&company)
+        .await?;
 
     app.post("/vendas")
         .acting_as(&user)

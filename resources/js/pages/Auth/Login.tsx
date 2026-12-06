@@ -1,4 +1,4 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 
 import { Input } from '../../components/Field';
 import { button } from '../../lib/ui';
@@ -47,6 +47,12 @@ export default function Login() {
                         </>
                     )}
                 </Form>
+                <p className="mt-4 text-center text-sm text-zinc-600">
+                    Ainda não tem conta?{' '}
+                    <Link href="/cadastro" className={button.link}>
+                        Cadastre sua empresa
+                    </Link>
+                </p>
             </div>
         </div>
     );

@@ -5,7 +5,8 @@ use laravel::prelude::*;
 use laravel::validation::{Rule, Rules, ValidatesRequest};
 use serde::Serialize;
 
-use crate::models::{Product, SaleItem, StockMovement};
+use crate::models::{Product, SaleItem, StockMovement, User};
+use crate::support;
 
 #[laravel::query]
 #[derive(Serialize)]
@@ -49,19 +50,25 @@ impl ValidatesRequest for ProductForm {
     }
 
     async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        let company = support::company_id(request).await?;
         let editing = request.route("product").and_then(|id| id.parse::<u64>().ok());
 
+        let unique = Rule::unique(Product::sku).filter(Product::company_id.eq(company));
         let unique = match editing {
-            Some(id) => Rule::unique(Product::sku).ignore(id),
-            None => Rule::unique(Product::sku),
+            Some(id) => unique.ignore(id),
+            None => unique,
         };
 
         Ok(rules.field("sku", [unique.message("Este código já está em uso.")]))
     }
 }
 
-pub async fn index(Query(filters): Query<ProductFilters>) -> laravel::Result<Page> {
+pub async fn index(
+    Authenticated(user): Authenticated<User>,
+    Query(filters): Query<ProductFilters>,
+) -> laravel::Result<Page> {
     let products = Product::query()
+        .filter(Product::company_id.eq(user.company_id))
         .filter(filters.search.as_deref().map(Product::matching))
         .filter(filters.low_stock.then(Product::is_low_on_stock))
         .order_by(Product::name)
@@ -77,19 +84,34 @@ pub async fn create() -> Page {
     inertia::render("Products/Form", props! {})
 }
 
-pub async fn store(Valid(input): Valid<ProductForm>) -> laravel::Result<Redirect> {
-    create!(Product { ..input }).await?;
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Valid(input): Valid<ProductForm>,
+) -> laravel::Result<Redirect> {
+    create!(Product {
+        company_id: user.company_id,
+        ..input
+    })
+    .await?;
 
     inertia::flash("success", "Produto cadastrado.")?;
 
     Ok(redirect!(index))
 }
 
-pub async fn edit(product: Product) -> Page {
-    inertia::render("Products/Form", props! { product })
+pub async fn edit(Authenticated(user): Authenticated<User>, product: Product) -> laravel::Result<Page> {
+    user.reach(product.company_id).authorize()?;
+
+    Ok(inertia::render("Products/Form", props! { product }))
 }
 
-pub async fn update(mut product: Product, Valid(input): Valid<ProductForm>) -> laravel::Result<Redirect> {
+pub async fn update(
+    Authenticated(user): Authenticated<User>,
+    mut product: Product,
+    Valid(input): Valid<ProductForm>,
+) -> laravel::Result<Redirect> {
+    user.reach(product.company_id).authorize()?;
+
     update!(product { ..input }).await?;
 
     inertia::flash("success", "Produto atualizado.")?;
@@ -97,7 +119,9 @@ pub async fn update(mut product: Product, Valid(input): Valid<ProductForm>) -> l
     Ok(redirect!(index))
 }
 
-pub async fn destroy(product: Product) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(user): Authenticated<User>, product: Product) -> laravel::Result<Redirect> {
+    user.reach(product.company_id).authorize()?;
+
     if has_history(&product).await? {
         inertia::flash(
             "error",

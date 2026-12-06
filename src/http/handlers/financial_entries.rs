@@ -3,9 +3,10 @@ use laravel::model::{create, update};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
 use laravel::time::civil::Date;
+use laravel::validation::{Rule, Rules, ValidatesRequest};
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Customer, EntryKind, FinancialEntry, Supplier};
+use crate::models::{Customer, EntryKind, FinancialEntry, Supplier, User};
 use crate::support;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
@@ -26,7 +27,6 @@ pub struct EntryFilters {
 }
 
 #[laravel::input(fills = FinancialEntry)]
-#[validate(authenticated)]
 pub struct EntryForm {
     #[validate(invalid = "Escolha entre conta a receber e conta a pagar.")]
     pub kind: EntryKind,
@@ -42,12 +42,34 @@ pub struct EntryForm {
     pub amount: Decimal,
     #[validate(required.message("Informe o vencimento."))]
     pub due_on: Date,
-    #[validate(exists(Customer::id).message("Cliente não encontrado."))]
     pub customer_id: Option<u64>,
-    #[validate(exists(Supplier::id).message("Fornecedor não encontrado."))]
     pub supplier_id: Option<u64>,
     #[validate(max_length(2000).message("Use no máximo :max caracteres."))]
     pub notes: Option<String>,
+}
+
+impl ValidatesRequest for EntryForm {
+    async fn authorize(request: &Request) -> laravel::Result<bool> {
+        request.authenticated().await
+    }
+
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        let company = support::company_id(request).await?;
+
+        Ok(rules
+            .field(
+                "customer_id",
+                [Rule::exists(Customer::id)
+                    .filter(Customer::company_id.eq(company))
+                    .message("Cliente não encontrado.")],
+            )
+            .field(
+                "supplier_id",
+                [Rule::exists(Supplier::id)
+                    .filter(Supplier::company_id.eq(company))
+                    .message("Fornecedor não encontrado.")],
+            ))
+    }
 }
 
 #[derive(Serialize)]
@@ -60,7 +82,10 @@ pub struct Summary {
     paid_this_month: Decimal,
 }
 
-pub async fn index(Query(filters): Query<EntryFilters>) -> laravel::Result<Page> {
+pub async fn index(
+    Authenticated(user): Authenticated<User>,
+    Query(filters): Query<EntryFilters>,
+) -> laravel::Result<Page> {
     let today = support::today()?;
 
     let status = filters.status.map(|status| match status {
@@ -70,6 +95,7 @@ pub async fn index(Query(filters): Query<EntryFilters>) -> laravel::Result<Page>
     });
 
     let entries = FinancialEntry::query()
+        .filter(FinancialEntry::company_id.eq(user.company_id))
         .filter(filters.kind.map(|kind| FinancialEntry::kind.eq(kind)))
         .filter(status)
         .filter(filters.from.map(|from| FinancialEntry::due_on.ge(from)))
@@ -81,7 +107,7 @@ pub async fn index(Query(filters): Query<EntryFilters>) -> laravel::Result<Page>
         .await?
         .appends(&filters);
 
-    let summary = summary(today).await?;
+    let summary = summary(user.company_id, today).await?;
 
     Ok(inertia::render(
         "FinancialEntries/Index",
@@ -89,8 +115,8 @@ pub async fn index(Query(filters): Query<EntryFilters>) -> laravel::Result<Page>
     ))
 }
 
-pub async fn create() -> laravel::Result<Page> {
-    let (customers, suppliers) = parties().await?;
+pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
+    let (customers, suppliers) = parties(user.company_id).await?;
 
     Ok(inertia::render(
         "FinancialEntries/Form",
@@ -98,16 +124,25 @@ pub async fn create() -> laravel::Result<Page> {
     ))
 }
 
-pub async fn store(Valid(input): Valid<EntryForm>) -> laravel::Result<Redirect> {
-    create!(FinancialEntry { ..input }).await?;
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Valid(input): Valid<EntryForm>,
+) -> laravel::Result<Redirect> {
+    create!(FinancialEntry {
+        company_id: user.company_id,
+        ..input
+    })
+    .await?;
 
     inertia::flash("success", "Lançamento registrado.")?;
 
     Ok(redirect!(index))
 }
 
-pub async fn edit(financial_entry: FinancialEntry) -> laravel::Result<Page> {
-    let (customers, suppliers) = parties().await?;
+pub async fn edit(Authenticated(user): Authenticated<User>, financial_entry: FinancialEntry) -> laravel::Result<Page> {
+    user.reach(financial_entry.company_id).authorize()?;
+
+    let (customers, suppliers) = parties(user.company_id).await?;
 
     Ok(inertia::render(
         "FinancialEntries/Form",
@@ -115,7 +150,13 @@ pub async fn edit(financial_entry: FinancialEntry) -> laravel::Result<Page> {
     ))
 }
 
-pub async fn update(mut financial_entry: FinancialEntry, Valid(input): Valid<EntryForm>) -> laravel::Result<Redirect> {
+pub async fn update(
+    Authenticated(user): Authenticated<User>,
+    mut financial_entry: FinancialEntry,
+    Valid(input): Valid<EntryForm>,
+) -> laravel::Result<Redirect> {
+    user.reach(financial_entry.company_id).authorize()?;
+
     if financial_entry.sale_id.is_some() {
         return refuse_sale_entry();
     }
@@ -127,7 +168,12 @@ pub async fn update(mut financial_entry: FinancialEntry, Valid(input): Valid<Ent
     Ok(redirect!(index))
 }
 
-pub async fn destroy(financial_entry: FinancialEntry) -> laravel::Result<Redirect> {
+pub async fn destroy(
+    Authenticated(user): Authenticated<User>,
+    financial_entry: FinancialEntry,
+) -> laravel::Result<Redirect> {
+    user.reach(financial_entry.company_id).authorize()?;
+
     if financial_entry.sale_id.is_some() {
         return refuse_sale_entry();
     }
@@ -148,19 +194,29 @@ fn refuse_sale_entry() -> laravel::Result<Redirect> {
     Ok(Redirect::back())
 }
 
-async fn parties() -> laravel::Result<(Vec<Customer>, Vec<Supplier>)> {
-    let customers = Customer::query().order_by(Customer::name).get().await?;
-    let suppliers = Supplier::query().order_by(Supplier::name).get().await?;
+async fn parties(company_id: u64) -> laravel::Result<(Vec<Customer>, Vec<Supplier>)> {
+    let customers = Customer::query()
+        .filter(Customer::company_id.eq(company_id))
+        .order_by(Customer::name)
+        .get()
+        .await?;
+
+    let suppliers = Supplier::query()
+        .filter(Supplier::company_id.eq(company_id))
+        .order_by(Supplier::name)
+        .get()
+        .await?;
 
     Ok((customers, suppliers))
 }
 
-async fn summary(today: Date) -> laravel::Result<Summary> {
+async fn summary(company_id: u64, today: Date) -> laravel::Result<Summary> {
     let month_start = today.first_of_month();
 
     let total = async |condition| {
         Ok::<_, laravel::Error>(
             FinancialEntry::query()
+                .filter(FinancialEntry::company_id.eq(company_id))
                 .filter(condition)
                 .sum::<Decimal>(FinancialEntry::amount)
                 .await?

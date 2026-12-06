@@ -2,11 +2,11 @@ use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
 use laravel::time::civil::Date;
-use laravel::validation::invalid;
+use laravel::validation::{Rule, Rules, ValidatesRequest, invalid};
 use serde::Serialize;
 
 use crate::actions::sales::{self, NewSale, NewSaleItem};
-use crate::models::{Customer, FinancialEntry, PaymentMethod, Product, Sale, SaleItem, SaleStatus};
+use crate::models::{Customer, FinancialEntry, PaymentMethod, Product, Sale, SaleItem, SaleStatus, User};
 use crate::support;
 
 #[laravel::query]
@@ -18,9 +18,7 @@ pub struct SaleFilters {
 }
 
 #[laravel::input]
-#[validate(authenticated)]
 pub struct SaleForm {
-    #[validate(exists(Customer::id).message("Cliente não encontrado."))]
     pub customer_id: Option<u64>,
     #[validate(invalid = "Escolha a forma de pagamento.")]
     pub payment_method: PaymentMethod,
@@ -52,8 +50,29 @@ pub struct SaleItemForm {
     pub unit_price: Decimal,
 }
 
-pub async fn index(Query(filters): Query<SaleFilters>) -> laravel::Result<Page> {
+impl ValidatesRequest for SaleForm {
+    async fn authorize(request: &Request) -> laravel::Result<bool> {
+        request.authenticated().await
+    }
+
+    async fn rules(&self, request: &Request, rules: Rules) -> laravel::Result<Rules> {
+        let company = support::company_id(request).await?;
+
+        Ok(rules.field(
+            "customer_id",
+            [Rule::exists(Customer::id)
+                .filter(Customer::company_id.eq(company))
+                .message("Cliente não encontrado.")],
+        ))
+    }
+}
+
+pub async fn index(
+    Authenticated(user): Authenticated<User>,
+    Query(filters): Query<SaleFilters>,
+) -> laravel::Result<Page> {
     let sales = Sale::query()
+        .filter(Sale::company_id.eq(user.company_id))
         .filter(filters.status.map(|status| Sale::status.eq(status)))
         .filter(filters.from.map(|from| Sale::sold_on.ge(from)))
         .filter(filters.to.map(|to| Sale::sold_on.le(to)))
@@ -67,11 +86,15 @@ pub async fn index(Query(filters): Query<SaleFilters>) -> laravel::Result<Page> 
     Ok(inertia::render("Sales/Index", props! { sales, filters }))
 }
 
-pub async fn create() -> laravel::Result<Page> {
-    let customers = Customer::query().order_by(Customer::name).get().await?;
+pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
+    let customers = Customer::query()
+        .filter(Customer::company_id.eq(user.company_id))
+        .order_by(Customer::name)
+        .get()
+        .await?;
 
     let products = Product::query()
-        .filter(Product::active.eq(true))
+        .filter(Product::company_id.eq(user.company_id) & Product::active.eq(true))
         .order_by(Product::name)
         .get()
         .await?;
@@ -79,13 +102,17 @@ pub async fn create() -> laravel::Result<Page> {
     Ok(inertia::render("Sales/Create", props! { customers, products }))
 }
 
-pub async fn store(Valid(form): Valid<SaleForm>) -> laravel::Result<Redirect> {
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Valid(form): Valid<SaleForm>,
+) -> laravel::Result<Redirect> {
     if form.payment_method == PaymentMethod::StoreCredit && form.customer_id.is_none() {
         invalid!(customer_id => "Vendas fiado exigem um cliente.");
     }
 
     let sale = sales::register(
         NewSale {
+            company_id: user.company_id,
             customer_id: form.customer_id,
             payment_method: form.payment_method,
             discount: form.discount.unwrap_or_default(),
@@ -110,7 +137,9 @@ pub async fn store(Valid(form): Valid<SaleForm>) -> laravel::Result<Redirect> {
     Ok(redirect!(show, &sale))
 }
 
-pub async fn show(sale: Sale) -> laravel::Result<Page> {
+pub async fn show(Authenticated(user): Authenticated<User>, sale: Sale) -> laravel::Result<Page> {
+    user.reach(sale.company_id).authorize()?;
+
     let sale = Sale::query()
         .with((Sale::customer, Sale::items.with(SaleItem::product)))
         .find_or_fail(sale.id)

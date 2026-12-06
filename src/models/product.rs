@@ -1,11 +1,14 @@
 use laravel::db::Condition;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::numeric::Decimal;
 use laravel::time::Timestamp;
+
+use crate::models::Company;
 
 #[model]
 pub struct Product {
     pub id: u64,
+    pub company_id: u64,
     pub name: String,
     pub sku: Option<String>,
     #[default]
@@ -21,6 +24,9 @@ pub struct Product {
     pub active: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[belongs_to]
+    pub company: BelongsTo<Company>,
 }
 
 impl Product {
@@ -39,6 +45,7 @@ pub struct ProductFactory;
 impl ProductFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Product> {
         create!(Product {
+            company: Company::factory(),
             name: fake.words(2),
             sku: fake.unique().alphanumeric(8),
             price: fake.decimal(5..200, 2),

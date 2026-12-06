@@ -2,21 +2,29 @@ use laravel::db::seeder;
 use laravel::model::create;
 use laravel::numeric::Decimal;
 
-use crate::models::{Customer, Product, Supplier, User};
+use crate::models::{Company, Customer, Product, Supplier, User};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
+    let company = create!(Company {
+        name: "Mercearia Exemplo",
+        document: "12.345.678/0001-90",
+    })
+    .await?;
+
     create!(User::factory() {
+        company: &company,
         name: "Administrador",
         email: "admin@example.com",
     })
     .await?;
 
-    Customer::factory().count(5).create().await?;
-    Supplier::factory().count(3).create().await?;
+    Customer::factory().count(5).recycle(&company).create().await?;
+    Supplier::factory().count(3).recycle(&company).create().await?;
 
     create!([
         Product {
+            company: &company,
             name: "Café torrado 500 g",
             sku: "CAF-500",
             price: "24.90".parse::<Decimal>()?,
@@ -25,6 +33,7 @@ pub async fn database() -> laravel::Result<()> {
             min_stock: Decimal::from(10),
         },
         Product {
+            company: &company,
             name: "Açúcar cristal 1 kg",
             sku: "ACU-1KG",
             price: "5.49".parse::<Decimal>()?,
@@ -33,6 +42,7 @@ pub async fn database() -> laravel::Result<()> {
             min_stock: Decimal::from(12),
         },
         Product {
+            company: &company,
             name: "Queijo minas",
             sku: "QJM-KG",
             unit: "KG",
