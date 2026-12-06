@@ -16,3 +16,6 @@
 .env
 .env.testing
 /.cargo/config.local.toml
+
+# painel gerado pela skill quadro
+.quadro/
