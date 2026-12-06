@@ -34,7 +34,7 @@ jobs:
         env:
             VERSAO: ${{ github.event.workflow_run.head_sha || github.sha }}
             # Impressão digital da chave ED25519 da VPS, conferida antes de qualquer conexão.
-            VPS_FINGERPRINT: SHA256:rFfdF/juPSdyPot1No9BYvrKG1B0WDHsT/x0Vct6aNY
+            VPS_FINGERPRINT: SHA256:rFfdF/juPSdyPot1No9BYvrKGlB0WDHsT/x0Vct6aNY
         steps:
             - uses: actions/checkout@v7
               with:
