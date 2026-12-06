@@ -3,13 +3,15 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    companies, customers, dashboard, entry_payments, financial_entries, member_passwords, password_resets, passwords,
-    products, registrations, sale_cancellations, sales, sessions, stock_movements, subscriptions, suppliers,
+    companies, customers, dashboard, entry_payments, financial_entries, home, member_passwords, password_resets,
+    passwords, products, registrations, sale_cancellations, sales, sessions, stock_movements, subscriptions, suppliers,
     team_members,
 };
 use crate::http::middleware::read_only_when_blocked;
 
 pub fn routes(route: &mut Router) {
+    route.get("/", home::show);
+
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);
         route.post("/login", sessions::store);
@@ -22,7 +24,7 @@ pub fn routes(route: &mut Router) {
     });
 
     route.middleware((Authenticate, read_only_when_blocked)).group(|route| {
-        route.get("/", dashboard::show);
+        route.get("/painel", dashboard::show);
         route.post("/logout", sessions::destroy);
 
         route.get("/perfil/senha", passwords::edit);

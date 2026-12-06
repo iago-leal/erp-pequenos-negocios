@@ -18,7 +18,7 @@ async fn a_business_can_sign_up_and_becomes_the_owner(app: Application) -> larav
         .await?
         .expect("user");
 
-    response.assert_redirect_to("/").assert_authenticated_as(&user);
+    response.assert_redirect_to("/painel").assert_authenticated_as(&user);
 
     assert_eq!(user.role, Role::Owner);
     assert_eq!(Company::find_or_fail(user.company_id).await?.name, "Padaria Pão Quente");
@@ -52,7 +52,10 @@ async fn the_sign_up_page_is_for_guests(app: Application) -> laravel::Result<()>
     app.get("/cadastro").await.assert_inertia().component("Auth/Register");
 
     let user = User::factory().create().await?;
-    app.get("/cadastro").acting_as(&user).await.assert_redirect_to("/");
+    app.get("/cadastro")
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/painel");
 
     Ok(())
 }

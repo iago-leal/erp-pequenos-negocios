@@ -18,7 +18,7 @@ async fn the_owner_resets_a_members_password(app: Application) -> laravel::Resul
         .form([("email", member.email.as_str()), ("password", "esquecida1")])
         .await;
     login.assert_authenticated_as(&member);
-    app.get("/").with_cookies_from(&login).await.assert_ok();
+    app.get("/painel").with_cookies_from(&login).await.assert_ok();
 
     app.get(format!("/equipe/{}/senha", member.id))
         .acting_as(&owner)
@@ -36,7 +36,7 @@ async fn the_owner_resets_a_members_password(app: Application) -> laravel::Resul
     let member = User::find_or_fail(member.id).await?;
     assert!(hash::check("provisoria9", &member.password).await);
 
-    app.get("/")
+    app.get("/painel")
         .with_cookies_from(&login)
         .await
         .assert_redirect_to("/login");

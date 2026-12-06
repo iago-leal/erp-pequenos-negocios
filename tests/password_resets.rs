@@ -58,7 +58,7 @@ async fn users_reset_a_forgotten_password_by_email(app: Application) -> laravel:
     let user = User::find_or_fail(user.id).await?;
     assert!(hash::check("novasenha9", &user.password).await);
 
-    app.get("/")
+    app.get("/painel")
         .with_cookies_from(&session)
         .await
         .assert_redirect_to("/login");

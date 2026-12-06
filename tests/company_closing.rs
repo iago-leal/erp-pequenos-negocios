@@ -80,7 +80,7 @@ async fn the_owner_deletes_the_company_with_all_its_data(app: Application) -> la
     assert_eq!(rows_of(company.id).await?, 0);
     assert_eq!(rows_of(other.id).await?, other_rows);
 
-    app.get("/")
+    app.get("/painel")
         .with_cookies_from(&session)
         .await
         .assert_redirect_to("/login");

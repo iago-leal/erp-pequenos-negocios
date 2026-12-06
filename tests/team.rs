@@ -115,7 +115,7 @@ async fn the_owner_updates_the_company(app: Application) -> laravel::Result<()> 
     assert_eq!(company.name, "Mercado Bom Preço");
     assert_eq!(company.document.as_deref(), Some("12.345.678/0001-90"));
 
-    app.get("/")
+    app.get("/painel")
         .acting_as(&owner)
         .await
         .assert_inertia()
