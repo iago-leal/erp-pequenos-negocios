@@ -133,3 +133,24 @@ declare module '@inertiajs/core' {
         };
     }
 }
+
+export type Plan = 'monthly' | 'annual';
+
+export type ChargeMethod = 'pix' | 'boleto' | 'card';
+
+export type ChargeStatus = 'pending' | 'paid' | 'failed';
+
+export interface SubscriptionCharge {
+    id: number;
+    plan: Plan;
+    method: ChargeMethod;
+    status: ChargeStatus;
+    amount_cents: number;
+    months: number;
+    pix_emv: string | null;
+    pix_qrcode: string | null;
+    boleto_url: string | null;
+    boleto_line: string | null;
+    paid_at: string | null;
+    created_at: string;
+}

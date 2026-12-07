@@ -1,3 +1,5 @@
+pub mod appmax;
+
 use laravel::prelude::*;
 use laravel::time::civil::Date;
 

@@ -11,6 +11,11 @@ pub fn configure() -> ApplicationBuilder {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
             ("APP_ENV", "testing"),
+            ("APPMAX_AUTH_URL", "https://auth.appmax.test"),
+            ("APPMAX_API_URL", "https://api.appmax.test"),
+            ("APPMAX_CLIENT_ID", "cliente-de-teste"),
+            ("APPMAX_CLIENT_SECRET", "segredo-de-teste"),
+            ("APPMAX_WEBHOOK_TOKEN", "token-do-webhook"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),

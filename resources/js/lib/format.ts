@@ -1,4 +1,14 @@
-import type { EntryKind, MovementKind, PaymentMethod, Role, SaleStatus, SubscriptionStatus } from '../types';
+import type {
+    ChargeMethod,
+    ChargeStatus,
+    EntryKind,
+    MovementKind,
+    PaymentMethod,
+    Plan,
+    Role,
+    SaleStatus,
+    SubscriptionStatus,
+} from '../types';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
@@ -67,3 +77,24 @@ export const subscriptionStatuses: Record<SubscriptionStatus, string> = {
     past_due: 'Pagamento pendente',
     blocked: 'Bloqueada',
 };
+
+export const plans: Record<Plan, string> = {
+    monthly: 'Mensal',
+    annual: 'Anual',
+};
+
+export const chargeMethods: Record<ChargeMethod, string> = {
+    pix: 'Pix',
+    boleto: 'Boleto',
+    card: 'Cartão de crédito',
+};
+
+export const chargeStatuses: Record<ChargeStatus, string> = {
+    pending: 'Aguardando pagamento',
+    paid: 'Pago',
+    failed: 'Não concluído',
+};
+
+export function cents(value: number): string {
+    return money(value / 100);
+}

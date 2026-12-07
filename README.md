@@ -25,7 +25,9 @@ A raiz do sistema, `/`, é uma página pública que apresenta o produto, os mód
 
 Cada empresa assina um plano único, pago por mês, a R$ 59,90, ou por ano, a R$ 599,00 num único pagamento, valores definidos em `BILLING_PRICE` e `BILLING_ANNUAL_PRICE`. A empresa nova começa com um teste gratuito de `BILLING_TRIAL_DAYS` dias, e a página Assinatura mostra a situação, a data de vencimento e o plano. Quando o acesso vence, a empresa tem `BILLING_GRACE_DAYS` dias de tolerância, nos quais tudo funciona e um aviso pede a regularização. Passada a tolerância, o sistema fica somente para consulta: as páginas abrem normalmente, mas nenhum registro novo é aceito até o pagamento. Sair, trocar a senha, excluir a empresa e acessar a página Assinatura continuam liberados.
 
-O pagamento on-line ainda não existe. Enquanto isso, o pagamento recebido por fora é registrado no servidor com o comando abaixo, que estende o acesso pelo número de meses informado, a partir do vencimento atual ou de hoje, se o acesso já venceu:
+O responsável pela empresa paga na própria página Assinatura, por Pix, boleto ou cartão de crédito, pela Appmax. O webhook da Appmax, em `/api/webhooks/appmax`, e uma conferência de hora em hora liberam o acesso assim que o pagamento é confirmado, sempre lendo o pedido de volta na API da Appmax. No cartão, a renovação automática cobra o cartão salvo um dia antes do vencimento. O pagamento on-line fica desligado enquanto `APPMAX_CLIENT_ID` e `APPMAX_CLIENT_SECRET` estiverem vazios; o guia de implantação explica como ligá-lo.
+
+Um pagamento recebido por fora, como uma transferência, é registrado no servidor com o comando abaixo, que estende o acesso pelo número de meses informado, a partir do vencimento atual ou de hoje, se o acesso já venceu:
 
 ```bash
 ./target/release/erp-pequenos-negocios subscription:pay <id-da-empresa> --months=1

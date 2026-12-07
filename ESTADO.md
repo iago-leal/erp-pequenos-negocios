@@ -6,8 +6,8 @@ Sistema de gestão para pequenos negócios, com clientes e fornecedores, produto
 
 - você | uma vez | Conferir a proteção do ambiente production e da main | É ela que impede uma publicação sem a sua aprovação.
 - você | antes de abrir para clientes | Ativar o envio de e-mails | Sem isso, quem esquece a senha não recebe o link de recuperação.
-- você | para o pagamento on-line | Obter da Appmax as credenciais da API e do sandbox | O cadastro de vendedor já foi feito.
-- depois | quando o Appmax estiver liberado | Pagamento on-line pelo Appmax | Até lá, cada pagamento é registrado à mão por um comando no servidor.
+- você | para ligar o pagamento on-line | Obter da Appmax as credenciais da API e do sandbox | O código do pagamento já está pronto e testado com uma Appmax simulada.
+- eu | quando as credenciais chegarem | Testar o pagamento no sandbox da Appmax | Confirma os formatos da API que a documentação deixa em aberto.
 - depois | quando a VPS não der conta | Mudar para o Laravel Cloud | O guia de implantação já descreve a mudança.
 
 ## Depende de você
@@ -24,25 +24,31 @@ Sem esse passo, o pedido de recuperação de senha parece funcionar, mas o e-mai
 
 ### Obter da Appmax as credenciais da API e do sandbox
 selo: decisão
-O cadastro de vendedor já foi feito. Falta saber, com a Appmax, como gerar o client_id e o client_secret da própria loja, como acessar o ambiente de testes, se a assinatura aceita intervalo anual e como validar a origem dos avisos de pagamento. A chave de testes chega por formulário seguro, nunca pela conversa.
+O cadastro de vendedor já foi feito. Falta saber, com a Appmax, como gerar o client_id e o client_secret da própria loja, como acessar o ambiente de testes e se o código do cartão devolvido pela tokenização pode ser cobrado de novo nas renovações. A chave de testes chega por formulário seguro, nunca pela conversa, e a de produção vai direto no arquivo de configuração da VPS.
 
 ## Em andamento
 
-### Publicação mais rápida
+### Pagamento on-line pela Appmax
 selo: em revisão
-A publicação passa a compilar com o cache do Cargo e a recompilar só o que mudou, em vez de tudo a cada vez. A primeira depois da mudança ainda compila tudo, para criar o cache.
+O responsável paga a assinatura na página Assinatura, por Pix, boleto ou cartão, e a confirmação da Appmax estende o acesso sozinha. No cartão, a renovação automática cobra o cartão salvo um dia antes do vencimento. O pagamento fica desligado até as credenciais da Appmax entrarem no arquivo de configuração da VPS.
 
 ## Falta entregar
-
-### Pagamento on-line pelo Appmax
-selo: depende de você
-O responsável paga a assinatura pela página Assinatura, por Pix, boleto ou cartão, e a confirmação do Appmax estende o acesso sozinha, pelo mesmo caminho que o comando manual usa hoje.
 
 ### Mudança para o Laravel Cloud
 selo: futuro
 Levar o banco, a configuração e a chave da aplicação para o Laravel Cloud e desligar a VPS. O roteiro já está no fim do guia de implantação.
 
 ## Entregue
+
+### Cadeado garantido no navegador
+selo: 07/12/2026
+id: PR #15
+O endereço do sistema passa a avisar aos navegadores que só deve ser aberto com conexão segura, o que evita a abertura sem o cadeado.
+
+### Publicação mais rápida
+selo: 07/12/2026
+id: PR #14
+A publicação compila com o cache do Cargo e recompila só o que mudou. O tempo caiu de cerca de 7 minutos para menos de 2.
 
 ### Receptor seguro na VPS
 selo: 06/12/2026

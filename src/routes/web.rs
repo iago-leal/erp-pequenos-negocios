@@ -3,9 +3,9 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    companies, customers, dashboard, entry_payments, financial_entries, home, member_passwords, password_resets,
-    passwords, products, registrations, sale_cancellations, sales, sessions, stock_movements, subscriptions, suppliers,
-    team_members,
+    auto_renewals, companies, customers, dashboard, entry_payments, financial_entries, home, member_passwords,
+    password_resets, passwords, products, registrations, sale_cancellations, sales, sessions, stock_movements,
+    subscription_charges, subscriptions, suppliers, team_members,
 };
 use crate::http::middleware::read_only_when_blocked;
 
@@ -35,6 +35,12 @@ pub fn routes(route: &mut Router) {
         route.delete("/empresa", companies::destroy);
 
         route.get("/assinatura", subscriptions::show);
+        route.post("/assinatura/cobrancas", subscription_charges::store);
+        route.get(
+            "/assinatura/cobrancas/{subscription_charge}",
+            subscription_charges::show,
+        );
+        route.delete("/assinatura/renovacao-automatica", auto_renewals::destroy);
 
         route.get("/equipe", team_members::index);
         route.get("/equipe/nova-pessoa", team_members::create);

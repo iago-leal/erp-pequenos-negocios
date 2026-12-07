@@ -36,3 +36,33 @@ pub async fn pay(
 
     Ok(0)
 }
+
+/// Charge the saved card of every company whose access ends tomorrow.
+#[command("subscription:renew")]
+pub async fn renew(console: &mut Console) -> laravel::Result<u8> {
+    let companies = Company::query()
+        .filter(!Company::auto_renew_plan.is_null() & !Company::card_token.is_null())
+        .get()
+        .await?;
+
+    for company in companies {
+        match subscriptions::renew(&company).await {
+            Ok(Some(charge)) => console.info(format!("{}: cobrança {} {:?}.", company.name, charge.id, charge.status)),
+            Ok(None) => {}
+            Err(error) => {
+                tracing::error!(company = company.id, %error, "could not renew the subscription");
+                console.error(format!("{}: não foi possível renovar.", company.name));
+            }
+        }
+    }
+
+    Ok(0)
+}
+
+/// Check at Appmax the charges still waiting for payment.
+#[command("subscription:reconcile")]
+pub async fn reconcile() -> laravel::Result<u8> {
+    subscriptions::reconcile().await?;
+
+    Ok(0)
+}

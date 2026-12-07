@@ -28,6 +28,35 @@ O `.env` começa com `MAIL_MAILER=log`, e os e-mails, como o link de recuperaç�
 cd /srv/erp && docker compose up -d
 ```
 
+## Pagamento on-line pela Appmax
+
+O responsável pela empresa paga a assinatura na página Assinatura, por Pix, boleto ou cartão de crédito. No cartão, ele pode ligar a renovação automática: o ERP guarda só o código que a Appmax devolve para o cartão e os 4 últimos dígitos, nunca o número.
+
+O pagamento fica desligado enquanto o `.env` não tiver `APPMAX_CLIENT_ID` e `APPMAX_CLIENT_SECRET`. Para ligar:
+
+1. Escreva as credenciais da loja no `.env` da VPS, editando o arquivo direto no servidor. Elas não passam pelo GitHub nem pela conversa com o Claude. Para o ambiente de testes da Appmax, deixe `APPMAX_AUTH_URL` e `APPMAX_API_URL` de fora; para cobrar de verdade, use os endereços de produção do `.env.production.example`.
+2. Gere um segredo para o webhook e grave-o em `APPMAX_WEBHOOK_TOKEN`:
+
+   ```bash
+   openssl rand -hex 24
+   ```
+
+3. No painel da Appmax, cadastre o webhook `https://erp.anagodados.com/api/webhooks/appmax?token=SEGREDO`, com os eventos de pedido pago, aprovado, Pix pago, Pix expirado, boleto vencido e estorno.
+4. Recrie os contêineres:
+
+   ```bash
+   cd /srv/erp && docker compose up -d
+   ```
+
+A Appmax não assina os avisos do webhook. Por isso, o aviso só diz qual pedido conferir: o ERP lê o pedido na API da Appmax e só libera o acesso se ela disser que está pago. Cada pagamento estende o acesso uma única vez, mesmo que o aviso chegue repetido.
+
+O contêiner `scheduler` roda duas tarefas. Todo dia, às 8h de Brasília, ele cobra o cartão salvo das empresas cujo acesso acaba no dia seguinte, com no máximo uma tentativa por dia. A cada hora, ele confere na Appmax as cobranças ainda pendentes, para o caso de um aviso do webhook se perder. Para rodar as duas na mão:
+
+```bash
+docker compose run --rm cli erp subscription:renew
+docker compose run --rm cli erp subscription:reconcile
+```
+
 ## Comandos do dia a dia
 
 Todos os comandos abaixo rodam como root, dentro de `/srv/erp`. A versão no ar fica em `ERP_TAG`, no `.env`, e por isso o Compose sempre usa a mesma imagem.
@@ -38,15 +67,15 @@ Situação dos contêineres:
 docker compose ps
 ```
 
-Logs da aplicação e da fila:
+Logs da aplicação, da fila e das tarefas agendadas:
 
 ```bash
-docker compose logs -f app queue
+docker compose logs -f app queue scheduler
 ```
 
 ## Pagamentos recebidos por fora
 
-Enquanto o pagamento on-line não existe, registre cada pagamento recebido informando o número da empresa e quantos meses o pagamento cobre. O acesso é estendido a partir do vencimento atual ou de hoje, se já tiver vencido, e o modo somente consulta é liberado na mesma hora:
+Para um pagamento que não passou pela Appmax, como uma transferência, registre-o informando o número da empresa e quantos meses o pagamento cobre. O acesso é estendido a partir do vencimento atual ou de hoje, se já tiver vencido, e o modo somente consulta é liberado na mesma hora:
 
 ```bash
 docker compose run --rm cli erp subscription:pay 12 --months=1

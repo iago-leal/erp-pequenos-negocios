@@ -47,6 +47,12 @@ services:
         # A fila termina os trabalhos em andamento antes de parar.
         stop_grace_period: 150s
 
+    # Tarefas agendadas: renovação pelo cartão salvo e conferência das cobranças pendentes na Appmax.
+    scheduler:
+        <<: *app
+        command: [erp, schedule:work]
+        stop_grace_period: 60s
+
     # Comandos avulsos, como as migrações e o registro de pagamentos: docker compose run --rm cli erp <comando>.
     cli:
         <<: *app
