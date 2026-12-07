@@ -30,6 +30,7 @@ O cadastro de vendedor já foi feito. Falta saber, com a Appmax, como gerar o cl
 
 ### Pagamento on-line pela Appmax
 selo: em revisão
+id: PR #16
 O responsável paga a assinatura na página Assinatura, por Pix, boleto ou cartão, e a confirmação da Appmax estende o acesso sozinha. No cartão, a renovação automática cobra o cartão salvo um dia antes do vencimento. O pagamento fica desligado até as credenciais da Appmax entrarem no arquivo de configuração da VPS.
 
 ## Falta entregar
