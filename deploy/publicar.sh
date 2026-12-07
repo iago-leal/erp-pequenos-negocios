@@ -82,7 +82,7 @@ echo "ERP_TAG=$versao" >> "$base/.env"
 
 docker compose up -d --wait db
 docker compose run --rm cli
-docker compose up -d --wait --remove-orphans app queue
+docker compose up -d --wait --remove-orphans app queue scheduler
 
 # Mantém as três imagens e as cinco versões mais recentes, para poder voltar atrás.
 docker images erp-pequenos-negocios --format '{{.CreatedAt}}\t{{.Repository}}:{{.Tag}}' | sort -r | cut -f2 \

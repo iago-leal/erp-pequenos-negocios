@@ -5,7 +5,7 @@ use laravel::time::{Timestamp, ToSpan};
 use serde::Serialize;
 
 use crate::config::billing::Billing;
-use crate::models::User;
+use crate::models::{Plan, User};
 
 #[model]
 pub struct Company {
@@ -14,6 +14,12 @@ pub struct Company {
     pub document: Option<String>,
     pub trial_ends_on: Date,
     pub paid_until: Option<Date>,
+    #[serde(skip)]
+    pub appmax_customer_id: Option<i64>,
+    pub auto_renew_plan: Option<Plan>,
+    #[serde(skip)]
+    pub card_token: Option<String>,
+    pub card_last_digits: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 

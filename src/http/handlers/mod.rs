@@ -1,3 +1,5 @@
+pub mod appmax_webhooks;
+pub mod auto_renewals;
 pub mod companies;
 pub mod customers;
 pub mod dashboard;
@@ -13,6 +15,7 @@ pub mod sale_cancellations;
 pub mod sales;
 pub mod sessions;
 pub mod stock_movements;
+pub mod subscription_charges;
 pub mod subscriptions;
 pub mod suppliers;
 pub mod team_members;

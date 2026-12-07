@@ -9,10 +9,14 @@ use crate::support;
 /// Paths a blocked company still needs: leaving, changing a password, closing the company and paying.
 const ALWAYS_ALLOWED: [&str; 4] = ["/logout", "/perfil/senha", "/empresa", "/assinatura"];
 
+fn always_allowed(path: &str) -> bool {
+    ALWAYS_ALLOWED.contains(&path) || path.starts_with("/assinatura/")
+}
+
 /// Once a company's subscription is blocked, its team can still read everything but change nothing.
 #[middleware]
 pub async fn read_only_when_blocked(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
-    if matches!(*request.method(), Method::GET | Method::HEAD) || ALWAYS_ALLOWED.contains(&request.path()) {
+    if matches!(*request.method(), Method::GET | Method::HEAD) || always_allowed(request.path()) {
         return Ok(next.run(request).await);
     }
 
