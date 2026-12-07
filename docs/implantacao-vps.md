@@ -1,6 +1,6 @@
 # Implantação na VPS
 
-O ERP roda na VPS em contêineres Docker, no mesmo padrão dos outros sistemas dela. A aplicação, a fila, que envia os e-mails, e um PostgreSQL só do ERP formam o projeto `erp` do Docker Compose, em `/srv/erp`. O Traefik que já atende a VPS encontra a aplicação pelas labels, na rede `root_default`, emite o certificado HTTPS e repassa as requisições. Nada mais na VPS é alterado: nem o Traefik, nem os outros contêineres, nem os serviços do sistema.
+O ERP roda na VPS em contêineres Docker, no mesmo padrão dos outros sistemas dela. A aplicação, a fila, que envia os e-mails, e um PostgreSQL só do ERP formam o projeto `erp` do Docker Compose, em `/srv/erp`. O Traefik que já atende a VPS encontra a aplicação pelas labels, na rede `root_default`, emite o certificado HTTPS e repassa as requisições. As labels também ligam o HSTS, que obriga o navegador a usar sempre HTTPS em erp.anagodados.com por um ano, só no roteador do ERP. Nada mais na VPS é alterado: nem o Traefik, nem os outros contêineres, nem os serviços do sistema.
 
 ## Como uma versão chega à VPS
 

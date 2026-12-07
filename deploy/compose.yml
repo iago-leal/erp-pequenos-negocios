@@ -36,6 +36,10 @@ services:
             traefik.http.routers.erp-pequenos-negocios.tls: 'true'
             traefik.http.routers.erp-pequenos-negocios.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?defina TRAEFIK_CERTRESOLVER no .env}
             traefik.http.services.erp-pequenos-negocios.loadbalancer.server.port: '8000'
+            # HSTS: o navegador passa a usar sempre HTTPS neste domínio, por um ano. Só vale para este
+            # roteador; a configuração global do Traefik não muda.
+            traefik.http.routers.erp-pequenos-negocios.middlewares: erp-pequenos-negocios-hsts@docker
+            traefik.http.middlewares.erp-pequenos-negocios-hsts.headers.stsSeconds: '31536000'
 
     queue:
         <<: *app
